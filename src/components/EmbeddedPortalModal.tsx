@@ -146,6 +146,15 @@ export function EmbeddedPortalModal() {
               >
                 {copiedUrl ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
+              <a
+                href={activePortalService.officialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open directly on official government server"
+                className="text-slate-400 hover:text-white transition-colors ml-1"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
           </div>
 

@@ -118,9 +118,14 @@ export async function GET(request: NextRequest) {
         <div class="card">
           <div class="badge">In-App Portal Gateway Active</div>
           <h2>Live Connection Shielded</h2>
-          <p>The state government server at the address below enforces strict firewall policies for automated frame requests. You can proceed using the <strong>Smart In-App Service Desk</strong> above for direct digital filing, or reload the live mirror.</p>
+          <p>The state government server at the address below enforces strict National Informatics Centre (NIC) firewall policies against automated cloud proxies. You can either use the <strong>In-App Smart Desk</strong> (top tab) to file directly within LOKSETU, or open the official portal directly.</p>
           <div class="url-box">${targetUrl}</div>
-          <button onclick="window.location.reload()" class="btn">🔄 Reconnect to Official Server</button>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="btn" style="background:#0d9488;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+              🌐 Open Official Portal Directly
+            </a>
+            <button onclick="window.location.reload()" class="btn" style="background:#334155;">🔄 Retry Connection</button>
+          </div>
         </div>
       </body>
       </html>
