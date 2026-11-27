@@ -36,18 +36,18 @@ export default function SupervisorDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="min-h-screen bg-slate-50 py-6 sm:py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Supervisor Header */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-amber-100 border border-amber-200 text-amber-900 font-bold flex items-center justify-center text-xl shadow-xs">
+            <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 text-slate-900 font-bold flex items-center justify-center text-lg flex-shrink-0">
               {currentUser.name[0]}
             </div>
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-black text-slate-900">{currentUser.name}</h1>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{currentUser.name}</h1>
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
                   Supervisor Control
                 </span>
               </div>
@@ -58,40 +58,40 @@ export default function SupervisorDashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs">
-            <span className="font-bold text-slate-500">Supervisory Status:</span>
-            <span className="font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-medium text-slate-500">Supervisory Status:</span>
+            <span className="font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200">
               Active Enforcement
             </span>
           </div>
         </div>
 
         {/* Monitoring Metrics */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <p className="text-xs font-semibold text-slate-500">Department Queue</p>
-            <p className="text-3xl font-extrabold text-slate-900">{deptComplaints.length}</p>
+            <p className="text-xs font-medium text-slate-500">Department Queue</p>
+            <p className="text-3xl font-bold text-slate-900 tabular-nums">{deptComplaints.length}</p>
           </div>
           <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <p className="text-xs font-semibold text-rose-600 flex items-center gap-1">
+            <p className="text-xs font-medium text-rose-700 flex items-center gap-1">
               <AlertTriangle className="w-3.5 h-3.5" /> Overdue SLA Breaches
             </p>
-            <p className="text-3xl font-extrabold text-rose-600">{overdueCases.length}</p>
+            <p className="text-3xl font-bold text-rose-700 tabular-nums">{overdueCases.length}</p>
           </div>
           <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <p className="text-xs font-semibold text-purple-600">Disputed / Reopened Cases</p>
-            <p className="text-3xl font-extrabold text-purple-600">{reopenedCases.length}</p>
+            <p className="text-xs font-medium text-slate-500">Disputed / Reopened</p>
+            <p className="text-3xl font-bold text-slate-900 tabular-nums">{reopenedCases.length}</p>
           </div>
           <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <p className="text-xs font-semibold text-blue-600">Active Escalations (Lvl 1 & 2)</p>
-            <p className="text-3xl font-extrabold text-blue-600">{escalatedCases.length}</p>
+            <p className="text-xs font-medium text-slate-500">Active Escalations</p>
+            <p className="text-3xl font-bold text-slate-900 tabular-nums">{escalatedCases.length}</p>
           </div>
         </div>
 
         {/* Officer Workload Distribution Overview */}
-        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4">
+        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
           <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <Users className="w-4 h-4 text-teal-600" />
+            <Users className="w-4 h-4 text-slate-600" />
             Field Officer Workload Distribution
           </h2>
 
@@ -107,10 +107,10 @@ export default function SupervisorDashboard() {
               return (
                 <div
                   key={officer.id}
-                  className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4"
+                  className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 font-bold flex items-center justify-center text-sm">
+                    <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 text-slate-800 font-bold flex items-center justify-center text-sm">
                       {officer.name[0]}
                     </div>
                     <div>
@@ -119,9 +119,9 @@ export default function SupervisorDashboard() {
                     </div>
                   </div>
 
-                  <div className="text-right text-xs">
-                    <p className="font-bold text-teal-700">{activeCount} Active Tasks</p>
-                    <p className="text-[10px] text-slate-400">{resolvedCount} Completed</p>
+                  <div className="text-right text-xs tabular-nums">
+                    <p className="font-semibold text-slate-900">{activeCount} Active Tasks</p>
+                    <p className="text-[10px] text-slate-500">{resolvedCount} Completed</p>
                   </div>
                 </div>
               );
@@ -130,8 +130,8 @@ export default function SupervisorDashboard() {
         </div>
 
         {/* Action Priority Queue: Overdue, Reopened & Escalated */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
             <div>
               <h2 className="text-base font-bold text-slate-900">
                 Critical Supervision Queue (SLA Breaches & Citizen Disputes)
@@ -140,7 +140,7 @@ export default function SupervisorDashboard() {
                 Intervene on overdue tasks, reassign field personnel, or escalate directly to District Collector
               </p>
             </div>
-            <span className="text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200">
+            <span className="text-xs font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-md border border-rose-200 self-start sm:self-center">
               Immediate Attention
             </span>
           </div>
@@ -149,52 +149,52 @@ export default function SupervisorDashboard() {
             {deptComplaints.slice(0, 8).map((c) => (
               <div
                 key={c.id}
-                className="py-4 hover:bg-slate-50/70 px-3 rounded-xl transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                className="py-4 hover:bg-slate-50/70 px-2 sm:px-3 rounded-xl transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-teal-700">{c.id}</span>
+                    <span className="font-mono text-xs font-semibold text-slate-700">{c.id}</span>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase border ${
                         c.priority === 'critical'
-                          ? 'bg-rose-100 text-rose-800'
-                          : 'bg-amber-100 text-amber-800'
+                          ? 'bg-rose-50 text-rose-700 border-rose-200'
+                          : 'bg-slate-100 text-slate-700 border-slate-200'
                       }`}
                     >
                       {c.priority}
                     </span>
                     {c.isOverdue && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">
                         OVERDUE
                       </span>
                     )}
                     {c.status === 'reopened' && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200 animate-pulse">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
                         CITIZEN DISPUTED
                       </span>
                     )}
                     {c.escalationLevel > 0 && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800 border border-blue-200">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
                         LVL {c.escalationLevel} ESCALATED
                       </span>
                     )}
                   </div>
 
-                  <h4 className="text-sm font-bold text-slate-900 truncate">{c.title}</h4>
+                  <h4 className="text-sm font-semibold text-slate-900 truncate">{c.title}</h4>
 
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] text-slate-500">
                     <span>Assigned: {c.assignedOfficerName || 'Unassigned'}</span>
                     <span>•</span>
                     <span>{c.locality}, {c.district}</span>
                     <span>•</span>
-                    <span className="font-semibold text-teal-700">
+                    <span className="font-medium text-slate-700">
                       SLA: {new Date(c.slaDeadline).toLocaleDateString()}
                     </span>
                   </div>
 
                   {assigningComplaintId === c.id && (
-                    <div className="mt-3 p-3 bg-amber-50 rounded-xl border border-amber-200 flex flex-wrap items-center gap-2 text-xs">
-                      <span className="font-bold text-slate-700">Reassign to:</span>
+                    <div className="mt-3 p-3 bg-slate-50 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-semibold text-slate-700">Reassign to:</span>
                       <select
                         value={selectedOfficer}
                         onChange={(e) => setSelectedOfficer(e.target.value)}
@@ -209,7 +209,7 @@ export default function SupervisorDashboard() {
                       </select>
                       <button
                         onClick={() => handleReassign(c.id)}
-                        className="px-3 py-1 bg-teal-600 text-white rounded font-bold hover:bg-teal-700"
+                        className="px-3 py-1 bg-slate-900 text-white rounded font-semibold hover:bg-slate-800"
                       >
                         Confirm
                       </button>
@@ -226,14 +226,14 @@ export default function SupervisorDashboard() {
                 <div className="flex items-center gap-2 flex-shrink-0 self-end sm:self-center">
                   <button
                     onClick={() => setAssigningComplaintId(c.id)}
-                    className="px-3 py-1.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold text-xs"
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs"
                   >
                     Reassign
                   </button>
 
                   <Link
                     href={`/complaints/${c.id}`}
-                    className="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex items-center gap-1 shadow-xs transition-colors"
+                    className="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center gap-1 transition-colors"
                   >
                     Review Case
                     <ChevronRight className="w-3.5 h-3.5" />

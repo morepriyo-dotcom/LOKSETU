@@ -42,18 +42,18 @@ export default function OfficerDashboard() {
   ).length;
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="min-h-screen bg-slate-50 py-6 sm:py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Officer Profile Header */}
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-100 border border-emerald-200 text-emerald-900 font-bold flex items-center justify-center text-xl shadow-xs">
+            <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 text-slate-900 font-bold flex items-center justify-center text-lg flex-shrink-0">
               {currentUser.name[0]}
             </div>
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-black text-slate-900">{currentUser.name}</h1>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{currentUser.name}</h1>
+                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
                   Officer Workbench
                 </span>
               </div>
@@ -64,33 +64,33 @@ export default function OfficerDashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-slate-500">Department SLA Target:</span>
-            <span className="text-xs font-bold text-teal-800 bg-teal-50 px-3 py-1 rounded-lg border border-teal-200">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-slate-500">Department SLA Target:</span>
+            <span className="text-xs font-semibold text-slate-800 bg-slate-100 px-3 py-1 rounded-lg border border-slate-200">
               24h Ack / 48h Resolution
             </span>
           </div>
         </div>
 
         {/* Workload Metric Counters */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <p className="text-xs font-semibold text-slate-500">Total Assigned Cases</p>
-            <p className="text-3xl font-extrabold text-slate-900">{assignedComplaints.length}</p>
+            <p className="text-xs font-medium text-slate-500">Total Assigned Cases</p>
+            <p className="text-3xl font-bold text-slate-900 tabular-nums">{assignedComplaints.length}</p>
           </div>
           <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <p className="text-xs font-semibold text-slate-500">Active Pending Work</p>
-            <p className="text-3xl font-extrabold text-blue-600">{pendingCount}</p>
+            <p className="text-xs font-medium text-slate-500">Active Pending Work</p>
+            <p className="text-3xl font-bold text-slate-900 tabular-nums">{pendingCount}</p>
           </div>
           <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <p className="text-xs font-semibold text-rose-600 flex items-center gap-1">
+            <p className="text-xs font-medium text-rose-700 flex items-center gap-1">
               <AlertTriangle className="w-3.5 h-3.5" /> Overdue SLAs
             </p>
-            <p className="text-3xl font-extrabold text-rose-600">{overdueCount}</p>
+            <p className="text-3xl font-bold text-rose-700 tabular-nums">{overdueCount}</p>
           </div>
           <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-            <p className="text-xs font-semibold text-purple-600">Critical Priority Emergencies</p>
-            <p className="text-3xl font-extrabold text-purple-600">{criticalCount}</p>
+            <p className="text-xs font-medium text-slate-500">Critical Priority</p>
+            <p className="text-3xl font-bold text-slate-900 tabular-nums">{criticalCount}</p>
           </div>
         </div>
 
@@ -103,7 +103,7 @@ export default function OfficerDashboard() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search assigned cases by token, colony..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-hidden focus:ring-2 focus:ring-teal-500"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-hidden focus:ring-2 focus:ring-slate-300"
             />
           </div>
 
@@ -142,7 +142,7 @@ export default function OfficerDashboard() {
         </div>
 
         {/* Assigned Cases Table */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-4 shadow-xs">
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-4 shadow-xs">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div>
               <h2 className="text-base font-bold text-slate-900">Assigned Case Queue</h2>
@@ -150,7 +150,7 @@ export default function OfficerDashboard() {
                 Acknowledge cases, deploy repair crews, and upload resolution proof
               </p>
             </div>
-            <span className="text-xs font-bold text-slate-500">
+            <span className="text-xs font-semibold text-slate-500">
               Showing {filtered.length} of {assignedComplaints.length}
             </span>
           </div>
@@ -159,53 +159,53 @@ export default function OfficerDashboard() {
             {filtered.map((c) => (
               <div
                 key={c.id}
-                className="py-4 hover:bg-slate-50/80 px-3 rounded-xl transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                className="py-4 hover:bg-slate-50/80 px-2 sm:px-3 rounded-xl transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-teal-700">{c.id}</span>
+                    <span className="font-mono text-xs font-semibold text-slate-700">{c.id}</span>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase border ${
                         c.priority === 'critical'
-                          ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                          ? 'bg-rose-50 text-rose-700 border-rose-200'
                           : c.priority === 'high'
-                          ? 'bg-amber-100 text-amber-800'
-                          : 'bg-slate-100 text-slate-700'
+                          ? 'bg-amber-50 text-amber-800 border-amber-200'
+                          : 'bg-slate-100 text-slate-700 border-slate-200'
                       }`}
                     >
                       {c.priority}
                     </span>
                     <span
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase ${
+                      className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full uppercase border ${
                         c.status === 'resolved' || c.status === 'closed'
-                          ? 'bg-emerald-100 text-emerald-800'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : c.status === 'reopened'
-                          ? 'bg-rose-100 text-rose-800 animate-pulse'
-                          : 'bg-blue-100 text-blue-800'
+                          ? 'bg-rose-50 text-rose-700 border-rose-200'
+                          : 'bg-slate-100 text-slate-700 border-slate-200'
                       }`}
                     >
                       {c.status.replace('_', ' ')}
                     </span>
                     {c.isOverdue && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">
                         OVERDUE SLA
                       </span>
                     )}
                     {c.escalationLevel > 0 && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
                         LVL {c.escalationLevel} ESCALATED
                       </span>
                     )}
                   </div>
 
-                  <h4 className="text-sm font-bold text-slate-900 truncate">{c.title}</h4>
+                  <h4 className="text-sm font-semibold text-slate-900 truncate">{c.title}</h4>
 
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] text-slate-500">
                     <span>Citizen: {c.citizenName} ({c.citizenPhone})</span>
                     <span>•</span>
                     <span>{c.locality}, {c.district}</span>
                     <span>•</span>
-                    <span className="font-semibold text-teal-700">
+                    <span className="font-medium text-slate-700">
                       SLA Target: {new Date(c.slaDeadline).toLocaleDateString()}
                     </span>
                   </div>
@@ -214,7 +214,7 @@ export default function OfficerDashboard() {
                 <div className="flex items-center gap-2 flex-shrink-0 self-end sm:self-center">
                   <Link
                     href={`/complaints/${c.id}`}
-                    className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors"
+                    className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
                   >
                     Action Workbench
                     <ChevronRight className="w-3.5 h-3.5" />
