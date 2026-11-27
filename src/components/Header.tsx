@@ -11,7 +11,6 @@ import {
   Languages,
   Menu,
   X,
-  Sparkles,
   CheckCheck,
 } from 'lucide-react';
 
@@ -54,12 +53,11 @@ export const Header: React.FC = () => {
     }
   };
 
-  const navLinks = [
+  const navLinks: { href: string; label: string; highlight?: boolean; icon?: React.ReactNode }[] = [
     { href: '/', label: language === 'te' ? 'హోమ్' : 'Home' },
     { href: '/services', label: language === 'te' ? 'ప్రభుత్వ సేవలు' : 'Services Directory' },
     { href: '/complaints/new', label: language === 'te' ? 'ఫిర్యాదు నమోదు' : 'File Grievance' },
     { href: '/complaints/track', label: language === 'te' ? 'ట్రాకింగ్' : 'Live Tracker' },
-    { href: '/assistant', label: language === 'te' ? 'AI అసిస్టెంట్' : 'AI Assistant', icon: <Sparkles className="w-3.5 h-3.5 text-teal-600" /> },
     { href: getDashboardHref(), label: language === 'te' ? 'డాష్‌బోర్డ్' : 'Dashboard', highlight: true },
   ];
 
