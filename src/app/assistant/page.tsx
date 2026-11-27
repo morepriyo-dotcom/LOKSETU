@@ -168,7 +168,7 @@ What civic issue or service can I assist you with today?`;
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-slate-200 shadow-xs">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-500 to-blue-600 flex items-center justify-center text-white shadow-xs">
+              <span className="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-xs">
                 <Sparkles className="w-4 h-4" />
               </span>
               <h1 className="text-xl font-black text-slate-900 tracking-tight">

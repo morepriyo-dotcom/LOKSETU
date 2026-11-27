@@ -78,14 +78,7 @@ export default function HomePage() {
       {/* =========================================================================
           1. HERO SECTION: ASYMMETRIC 2-COLUMN WITH CLEAR CTA HIERARCHY
       ========================================================================= */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-20 lg:pb-24 border-b border-slate-800">
-        {/* Subtle geometric dot grid backdrop */}
-        <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
-        
-        {/* Soft background glow accents */}
-        <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-
+      <section className="relative overflow-hidden bg-slate-900 text-white pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-20 lg:pb-24 border-b border-slate-800">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
             
@@ -93,8 +86,8 @@ export default function HomePage() {
             <div className="lg:col-span-7 space-y-5 sm:space-y-7 text-left">
               
               {/* Category Pill Tag */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-[11px] sm:text-xs font-semibold tracking-wide">
-                <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse flex-shrink-0" />
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[11px] sm:text-xs font-semibold tracking-wide">
+                <span className="w-2 h-2 rounded-full bg-teal-400 flex-shrink-0" />
                 <span>Next-Gen GovTech • Digital Public Infrastructure</span>
               </div>
 
@@ -102,7 +95,7 @@ export default function HomePage() {
               <div className="space-y-3">
                 <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.1]">
                   Connecting Citizens.<br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-teal-300 to-emerald-400">
+                  <span className="text-slate-300">
                     Empowering Governance.
                   </span>
                 </h1>
@@ -116,7 +109,7 @@ export default function HomePage() {
                 {/* PRIMARY CTA: HIGHEST SALIENCE */}
                 <Link
                   href="/complaints/new"
-                  className="px-7 py-3.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-sm shadow-xl shadow-teal-500/20 transition-all flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
+                  className="px-7 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-sm shadow-sm transition-colors flex items-center justify-center gap-2"
                 >
                   <span>File a Public Grievance</span>
                   <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -758,7 +751,7 @@ export default function HomePage() {
       ========================================================================= */}
       <section className="py-14 sm:py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 text-white border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl">
+          <div className="p-6 sm:p-12 rounded-3xl bg-slate-900 text-white border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 shadow-sm">
             <div className="space-y-3 text-center md:text-left">
               <span className="text-xs font-bold text-teal-400 uppercase tracking-wider">
                 Support & Verification Desk

@@ -151,7 +151,7 @@ export default function NewComplaintPage() {
         </div>
 
         {/* AI Quick Intake Assistant Card */}
-        <div className="p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white border border-slate-800 shadow-xl space-y-4">
+        <div className="p-5 rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-teal-400" />

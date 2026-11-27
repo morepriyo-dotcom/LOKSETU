@@ -30,7 +30,7 @@ export const Logo: React.FC<LogoProps> = ({
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       {/* Original Bridge Icon: Two pillars (Citizen & Governance) linked by an arch and digital connection nodes */}
-      <div className={`relative flex items-center justify-center ${iconSizes[size]} rounded-xl bg-gradient-to-br from-slate-900 via-blue-950 to-teal-950 p-2 shadow-md border border-teal-500/30 flex-shrink-0`}>
+      <div className={`relative flex items-center justify-center ${iconSizes[size]} rounded-xl bg-slate-900 p-2 shadow-xs border border-slate-700 flex-shrink-0`}>
         <svg
           viewBox="0 0 48 48"
           fill="none"
