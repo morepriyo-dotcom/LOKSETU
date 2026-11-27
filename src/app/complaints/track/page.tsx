@@ -3,18 +3,13 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-import Link from 'next/link';
 import {
   Search,
   Clock,
-  CheckCircle2,
   AlertTriangle,
-  ArrowRight,
-  ShieldAlert,
   Building2,
   Calendar,
   ChevronRight,
-  Eye,
 } from 'lucide-react';
 
 export default function TrackComplaintsPage() {

@@ -4,17 +4,8 @@ import React from 'react';
 import { useApp } from '@/context/AppContext';
 import Link from 'next/link';
 import {
-  User,
   PlusCircle,
-  Clock,
-  CheckCircle2,
-  AlertTriangle,
-  ArrowRight,
   Sparkles,
-  Building2,
-  Calendar,
-  Search,
-  ExternalLink,
   ChevronRight,
 } from 'lucide-react';
 

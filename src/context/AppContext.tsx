@@ -60,11 +60,6 @@ interface AppContextType {
   // Notification Actions
   markNotificationRead: (id: string) => void;
   clearAllNotifications: () => void;
-  
-  // In-App Government Portal Viewer
-  activePortalService: GovernmentService | null;
-  openPortalService: (service: GovernmentService) => void;
-  closePortalService: () => void;
 
   // Settings & System
   updatePlatformSettings: (newSettings: Partial<PlatformSettings>) => void;
@@ -79,22 +74,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [currentUser, setCurrentUser] = useState<UserProfile>(initialUsers[0]); // Default: Citizen
   const [allUsers] = useState<UserProfile[]>(initialUsers);
   const [complaints, setComplaints] = useState<Complaint[]>(initialComplaints);
-  const [departments, setDepartments] = useState<Department[]>(initialDepartments);
+  const [departments] = useState<Department[]>(initialDepartments);
   const [districts] = useState<DistrictMetric[]>(initialDistricts);
   const [services] = useState<GovernmentService[]>(initialServices);
   const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(initialAuditLogs);
   const [platformSettings, setPlatformSettings] = useState<PlatformSettings>(initialPlatformSettings);
   const [language, setLanguageState] = useState<'en' | 'te'>('en');
-  const [activePortalService, setActivePortalService] = useState<GovernmentService | null>(null);
-
-  const openPortalService = (service: GovernmentService) => {
-    setActivePortalService(service);
-  };
-
-  const closePortalService = () => {
-    setActivePortalService(null);
-  };
 
   // Load persisted state from localStorage on client mount
   useEffect(() => {
@@ -627,9 +613,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         submitFeedback,
         markNotificationRead,
         clearAllNotifications,
-        activePortalService,
-        openPortalService,
-        closePortalService,
         updatePlatformSettings,
         resetToDefaultData,
       }}

@@ -4,21 +4,13 @@ import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import Link from 'next/link';
 import {
-  Shield,
   Users,
   AlertTriangle,
-  Clock,
-  CheckCircle2,
-  Building2,
-  RotateCcw,
   ChevronRight,
-  ExternalLink,
-  Search,
-  Filter,
 } from 'lucide-react';
 
 export default function SupervisorDashboard() {
-  const { currentUser, complaints, assignComplaint, escalateComplaint, allUsers } = useApp();
+  const { currentUser, complaints, assignComplaint, allUsers } = useApp();
   const [selectedOfficer, setSelectedOfficer] = useState('');
   const [assigningComplaintId, setAssigningComplaintId] = useState<string | null>(null);
 

@@ -37,7 +37,7 @@ Language requested: ${language}`
             const data = await response.json();
             const geminiText = data.candidates?.[0]?.content?.parts?.[0]?.text;
             if (geminiText) {
-              const localResult = processCitizenAssistantMessage(text, language, [], existingComplaints);
+              const localResult = processCitizenAssistantMessage(text, language, existingComplaints);
               return NextResponse.json({
                 success: true,
                 replyText: geminiText,
@@ -52,7 +52,7 @@ Language requested: ${language}`
       }
 
       // High-accuracy fallback engine
-      const result = processCitizenAssistantMessage(text, language, [], existingComplaints);
+      const result = processCitizenAssistantMessage(text, language, existingComplaints);
       return NextResponse.json({
         success: true,
         replyText: result.replyText,

@@ -7,15 +7,10 @@ import {
   Shield,
   Sliders,
   Database,
-  Activity,
   UserCheck,
   RotateCcw,
   CheckCircle2,
-  AlertTriangle,
-  Lock,
   Cpu,
-  Bell,
-  Sparkles,
 } from 'lucide-react';
 
 export default function PlatformDashboard() {

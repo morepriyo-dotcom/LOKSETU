@@ -2,27 +2,22 @@
 
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
-import { GovernmentService, ComplaintCategory } from '@/types';
+import { GovernmentService } from '@/types';
 import {
   Search,
-  Filter,
   ExternalLink,
   CheckCircle2,
   FileText,
   Info,
-  PhoneCall,
   MapPin,
   X,
   ChevronRight,
-  ShieldCheck,
   Building2,
   FileCheck,
-  Sparkles,
-  Globe,
 } from 'lucide-react';
 
 export default function ServicesPage() {
-  const { services, language, openPortalService } = useApp();
+  const { services } = useApp();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedService, setSelectedService] = useState<GovernmentService | null>(null);
@@ -168,13 +163,15 @@ export default function ServicesPage() {
                   View Details
                 </button>
 
-                <button
-                  onClick={() => openPortalService(service)}
+                <a
+                  href={service.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                 >
-                  <Globe className="w-3.5 h-3.5" />
-                  Open in Website
-                </button>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Open Official Website
+                </a>
               </div>
             </div>
           ))}
@@ -282,19 +279,18 @@ export default function ServicesPage() {
               {/* Modal Footer / External Link Notice */}
               <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <p className="text-[11px] text-slate-400">
-                  In-app gateway renders the official government portal directly inside LOKSETU.
+                  Redirects directly to the verified official government portal in a new tab.
                 </p>
-                <button
-                  onClick={() => {
-                    const s = selectedService;
-                    setSelectedService(null);
-                    openPortalService(s);
-                  }}
+                <a
+                  href={selectedService.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setSelectedService(null)}
                   className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
                 >
-                  <Globe className="w-3.5 h-3.5" />
-                  Launch {selectedService.portalName} In Website
-                </button>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Visit {selectedService.portalName}
+                </a>
               </div>
             </div>
           </div>

@@ -235,7 +235,6 @@ export function screenComplaintLocally(
 export function processCitizenAssistantMessage(
   userText: string,
   language: 'en' | 'te' = 'en',
-  history: ChatMessage[] = [],
   existingComplaints: Complaint[] = []
 ): { replyText: string; replyTextTe?: string; draftComplaint?: Partial<Complaint> } {
   const isTeluguInput = /[\u0C00-\u0C7F]/.test(userText);

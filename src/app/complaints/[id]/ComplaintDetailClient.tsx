@@ -1,29 +1,22 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-import { ComplaintStatus, ComplaintPriority, ActionHistoryEntry } from '@/types';
+import { ComplaintStatus } from '@/types';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   ArrowLeft,
   Clock,
-  CheckCircle2,
   AlertTriangle,
-  Building2,
-  MapPin,
   Calendar,
   Sparkles,
   ShieldAlert,
-  Send,
   Star,
   RotateCcw,
-  User,
   Paperclip,
   Check,
   Image as ImageIcon,
-  ChevronRight,
-  Eye,
   Lock,
 } from 'lucide-react';
 
@@ -32,8 +25,6 @@ interface Props {
 }
 
 export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
-  const router = useRouter();
-
   const {
     complaints,
     currentUser,
@@ -41,7 +32,6 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
     escalateComplaint,
     reopenComplaint,
     submitFeedback,
-    allUsers,
   } = useApp();
 
   const complaint = complaints.find(
@@ -318,11 +308,15 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
               {complaint.attachments.map((att) => (
                 <div key={att.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                   <p className="text-[10px] font-bold uppercase text-slate-400">Citizen Submission Proof</p>
-                  <img
-                    src={att.url}
-                    alt={att.name}
-                    className="w-full h-44 object-cover rounded-xl border border-slate-200"
-                  />
+                  <div className="relative w-full h-44 rounded-xl overflow-hidden border border-slate-200">
+                    <Image
+                      src={att.url}
+                      alt={att.name}
+                      fill
+                      unoptimized
+                      className="object-cover"
+                    />
+                  </div>
                   <p className="text-[11px] text-slate-600 truncate">{att.name}</p>
                 </div>
               ))}
@@ -338,11 +332,15 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
                     </span>
                   </div>
                   {complaint.resolutionEvidence.evidenceUrls.length > 0 ? (
-                    <img
-                      src={complaint.resolutionEvidence.evidenceUrls[0]}
-                      alt="Resolution"
-                      className="w-full h-44 object-cover rounded-xl border border-emerald-300"
-                    />
+                    <div className="relative w-full h-44 rounded-xl overflow-hidden border border-emerald-300">
+                      <Image
+                        src={complaint.resolutionEvidence.evidenceUrls[0]}
+                        alt="Resolution"
+                        fill
+                        unoptimized
+                        className="object-cover"
+                      />
+                    </div>
                   ) : (
                     <div className="w-full h-44 bg-emerald-100/50 rounded-xl flex items-center justify-center text-xs text-emerald-800 font-semibold">
                       Field work inspection verified

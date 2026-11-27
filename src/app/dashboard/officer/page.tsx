@@ -3,26 +3,14 @@
 import React, { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import Link from 'next/link';
-import { Complaint, ComplaintPriority, ComplaintStatus } from '@/types';
 import {
-  Building2,
-  Clock,
   AlertTriangle,
-  CheckCircle2,
-  Filter,
   Search,
-  ArrowRight,
-  ShieldAlert,
-  Send,
-  Paperclip,
-  Check,
   ChevronRight,
-  Eye,
-  Calendar,
 } from 'lucide-react';
 
 export default function OfficerDashboard() {
-  const { currentUser, complaints, updateComplaintStatus, departments } = useApp();
+  const { currentUser, complaints } = useApp();
   const [filterPriority, setFilterPriority] = useState<string>('All');
   const [filterStatus, setFilterStatus] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');

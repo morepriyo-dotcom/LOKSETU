@@ -11,19 +11,15 @@ import {
   Upload,
   MapPin,
   AlertTriangle,
-  CheckCircle2,
   Clock,
   ArrowRight,
-  ShieldAlert,
   Image as ImageIcon,
   X,
-  Building2,
-  Info,
 } from 'lucide-react';
 
 export default function NewComplaintPage() {
   const router = useRouter();
-  const { currentUser, submitComplaint, departments, complaints, language } = useApp();
+  const { currentUser, submitComplaint, departments, complaints } = useApp();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');

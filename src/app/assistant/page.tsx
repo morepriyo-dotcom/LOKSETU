@@ -9,19 +9,16 @@ import {
   Send,
   Languages,
   ArrowRight,
-  ShieldAlert,
   Bot,
   User,
   CheckCircle2,
-  AlertTriangle,
   RotateCcw,
   Building2,
-  ExternalLink,
 } from 'lucide-react';
 
 export default function AssistantPage() {
   const router = useRouter();
-  const { complaints, submitComplaint, currentUser, language, toggleLanguage } = useApp();
+  const { complaints, submitComplaint, currentUser, language } = useApp();
 
   const [inputMessage, setInputMessage] = useState('');
   const [chatLanguage, setChatLanguage] = useState<'en' | 'te'>(language);
@@ -103,9 +100,9 @@ What civic issue or service can I assist you with today?`;
       } else {
         throw new Error('Server AI error');
       }
-    } catch (e) {
+    } catch {
       // Direct local engine fallback
-      const result = processCitizenAssistantMessage(text.trim(), chatLanguage, messages, complaints);
+      const result = processCitizenAssistantMessage(text.trim(), chatLanguage, complaints);
       const assistantMsg: ChatMessage = {
         id: `msg-${Date.now()}-ai`,
         sender: 'assistant',

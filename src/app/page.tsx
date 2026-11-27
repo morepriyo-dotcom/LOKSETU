@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-import { Logo } from '@/components/Logo';
 import {
   ArrowRight,
   Sparkles,
@@ -13,42 +12,27 @@ import {
   Building2,
   Clock,
   CheckCircle2,
-  AlertCircle,
   FileText,
-  MapPin,
   ExternalLink,
-  ChevronRight,
-  Layers,
-  BarChart3,
   Users,
-  Compass,
-  Cpu,
-  HelpCircle,
   ChevronDown,
-  PhoneCall,
-  Mail,
-  Scale,
   Award,
-  Zap,
   Globe,
-  Activity,
   ArrowUpRight,
-  SlidersHorizontal,
 } from 'lucide-react';
 
 export default function HomePage() {
   const router = useRouter();
-  const { complaints, services, switchRole, language, openPortalService } = useApp();
+  const { complaints, services, switchRole } = useApp();
 
   const [trackInputId, setTrackInputId] = useState('');
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
-  const [serviceSearch, setServiceSearch] = useState('');
+  const [serviceSearch] = useState('');
   const [heroTab, setHeroTab] = useState<'track' | 'services' | 'ai'>('track');
 
   // Calculate live statistics from context
   const totalCases = complaints.length;
   const resolvedCases = complaints.filter((c) => c.status === 'resolved' || c.status === 'closed').length;
-  const pendingCases = complaints.filter((c) => c.status !== 'resolved' && c.status !== 'closed').length;
   const resolutionRate = Math.round((resolvedCases / totalCases) * 100);
 
   const handleTrackSubmit = (e: React.FormEvent) => {
@@ -281,15 +265,17 @@ export default function HomePage() {
                         Access Official State Portals
                       </h3>
                       <p className="text-xs text-slate-400 mt-1">
-                        Opens verified government services directly inside LOKSETU without external redirects.
+                        Direct redirect to verified official Telangana &amp; Central Government portals in a new tab.
                       </p>
                     </div>
 
                     <div className="space-y-2">
                       {services.slice(0, 3).map((srv) => (
-                        <div
+                        <a
                           key={srv.id}
-                          onClick={() => openPortalService(srv)}
+                          href={srv.officialUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           className="p-3 rounded-xl bg-slate-950 hover:bg-slate-800/80 border border-slate-800 hover:border-teal-500/50 transition-all flex items-center justify-between cursor-pointer group"
                         >
                           <div className="truncate pr-3">
@@ -299,10 +285,10 @@ export default function HomePage() {
                             <p className="text-[11px] text-slate-400 truncate">{srv.departmentName}</p>
                           </div>
                           <span className="px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-300 text-xs font-bold flex items-center gap-1 flex-shrink-0 group-hover:bg-teal-500 group-hover:text-slate-950 transition-colors">
-                            Launch
+                            Visit
                             <ArrowUpRight className="w-3 h-3" />
                           </span>
-                        </div>
+                        </a>
                       ))}
                     </div>
 
@@ -578,13 +564,15 @@ export default function HomePage() {
 
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
                   <span className="text-xs font-semibold text-slate-500">{srv.departmentCode}</span>
-                  <button
-                    onClick={() => openPortalService(srv)}
+                  <a
+                    href={srv.officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
                   >
-                    <Globe className="w-3.5 h-3.5" />
-                    Open in Website
-                  </button>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Open Official Website
+                  </a>
                 </div>
               </div>
             ))}

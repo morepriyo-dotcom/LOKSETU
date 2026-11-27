@@ -11,12 +11,7 @@ import {
   Languages,
   Menu,
   X,
-  PlusCircle,
-  Search,
-  LayoutDashboard,
   Sparkles,
-  ExternalLink,
-  ShieldAlert,
   CheckCheck,
 } from 'lucide-react';
 

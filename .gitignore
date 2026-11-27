@@ -13,11 +13,6 @@
 # testing
 /coverage
 
-# expo
-.expo/
-mobile/.expo/
-mobile/dist/
-
 # next.js
 /.next/
 /out/

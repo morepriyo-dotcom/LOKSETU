@@ -6,11 +6,7 @@
     "dev": "next dev -H 0.0.0.0",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "mobile": "npm --prefix mobile run start",
-    "mobile:tunnel": "npm --prefix mobile run tunnel",
-    "mobile:web": "npm --prefix mobile run web",
-    "mobile:android": "npm --prefix mobile run android"
+    "lint": "eslint"
   },
   "dependencies": {
     "clsx": "^2.1.1",

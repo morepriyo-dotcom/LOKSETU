@@ -10,11 +10,6 @@ import {
   RotateCcw,
   Scale,
   Lock,
-  FileCheck2,
-  PhoneCall,
-  Mail,
-  MapPin,
-  Building,
 } from 'lucide-react';
 
 export const Footer: React.FC = () => {

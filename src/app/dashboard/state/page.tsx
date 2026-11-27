@@ -1,24 +1,15 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { useApp } from '@/context/AppContext';
-import Link from 'next/link';
 import {
   Compass,
-  MapPin,
-  Building2,
-  TrendingUp,
   AlertTriangle,
   Download,
-  ShieldCheck,
-  ChevronRight,
-  BarChart3,
-  Layers,
-  PieChart,
 } from 'lucide-react';
 
 export default function StateDashboard() {
-  const { currentUser, complaints, districts, departments } = useApp();
+  const { currentUser, complaints, districts } = useApp();
 
   const totalStateCases = complaints.length;
   const resolvedStateCases = complaints.filter(

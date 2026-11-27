@@ -4,7 +4,6 @@ import './globals.css';
 import { AppProvider } from '@/context/AppContext';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { EmbeddedPortalModal } from '@/components/EmbeddedPortalModal';
 import { Suspense } from 'react';
 
 const inter = Inter({
@@ -38,7 +37,6 @@ export default function RootLayout({
             <main className="flex-1 flex flex-col">{children}</main>
           </Suspense>
           <Footer />
-          <EmbeddedPortalModal />
         </AppProvider>
       </body>
     </html>

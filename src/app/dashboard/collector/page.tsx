@@ -5,18 +5,10 @@ import { useApp } from '@/context/AppContext';
 import Link from 'next/link';
 import {
   Landmark,
-  Building2,
   AlertTriangle,
-  Clock,
-  CheckCircle2,
-  TrendingUp,
-  MapPin,
   Download,
-  Filter,
   ShieldAlert,
   ChevronRight,
-  FileText,
-  BarChart2,
 } from 'lucide-react';
 
 export default function CollectorDashboard() {
