@@ -18,7 +18,11 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 
-export const DemoRoleSwitcher: React.FC = () => {
+interface DemoRoleSwitcherProps {
+  fullWidth?: boolean;
+}
+
+export const DemoRoleSwitcher: React.FC<DemoRoleSwitcherProps> = ({ fullWidth = false }) => {
   const { currentUser, switchRole, resetToDefaultData } = useApp();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -93,24 +97,28 @@ export const DemoRoleSwitcher: React.FC = () => {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 shadow-xs transition-all text-left"
+        className={`flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 shadow-xs transition-all text-left cursor-pointer ${
+          fullWidth ? 'w-full' : ''
+        }`}
         title="Switch Demo Role for Presentation"
       >
-        <span className="flex items-center justify-center w-6 h-6 rounded-md bg-slate-100">
-          {currentRoleConfig.icon}
-        </span>
-        <div className="flex flex-col text-xs leading-tight">
-          <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-            {currentUser.name}
-            <span className={`text-[10px] px-1.5 py-0.2 rounded border font-medium ${currentRoleConfig.badgeColor}`}>
-              {currentRoleConfig.badgeText}
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 flex-shrink-0">
+            {currentRoleConfig.icon}
+          </span>
+          <div className="flex flex-col text-xs leading-tight min-w-0">
+            <span className="font-semibold text-slate-800 flex items-center gap-1.5 flex-wrap">
+              <span className="truncate">{currentUser.name}</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded border font-medium ${currentRoleConfig.badgeColor}`}>
+                {currentRoleConfig.badgeText}
+              </span>
             </span>
-          </span>
-          <span className="text-[11px] text-slate-500 truncate max-w-[140px] sm:max-w-[200px]">
-            {currentUser.designation || currentUser.role}
-          </span>
+            <span className="text-[11px] text-slate-500 truncate max-w-[180px] sm:max-w-[200px]">
+              {currentUser.designation || currentUser.role}
+            </span>
+          </div>
         </div>
-        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`w-3.5 h-3.5 text-slate-400 flex-shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (
@@ -119,7 +127,13 @@ export const DemoRoleSwitcher: React.FC = () => {
             className="fixed inset-0 z-40"
             onClick={() => setIsOpen(false)}
           />
-          <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white shadow-2xl border border-slate-200 z-50 p-2 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+          <div
+            className={`${
+              fullWidth
+                ? 'mt-2 w-full relative z-50'
+                : 'fixed inset-x-3 top-24 sm:top-auto sm:inset-x-auto sm:absolute sm:right-0 sm:mt-2 w-auto sm:w-96 z-50'
+            } rounded-xl bg-white shadow-2xl border border-slate-200 p-2 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150`}
+          >
             <div className="p-2 border-b border-slate-100 flex items-center justify-between">
               <div>
                 <p className="text-xs font-bold text-slate-900 flex items-center gap-1.5">

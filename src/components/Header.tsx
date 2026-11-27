@@ -66,14 +66,15 @@ export const Header: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
       {/* Statutory GovTech Research Disclaimer Bar */}
-      <div className="bg-slate-900 text-slate-300 px-4 py-1.5 text-[11px] border-b border-slate-800">
+      <div className="bg-slate-900 text-slate-300 px-3 sm:px-4 py-1.5 text-[10px] sm:text-[11px] border-b border-slate-800">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
           <div className="flex items-center gap-1.5 justify-center">
-            <span className="inline-block w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
-            <span className="font-semibold text-white">PROTOTYPE DEMONSTRATION:</span>
-            <span>LOKSETU is an independent GovTech research system. Verified external services open on official government portals.</span>
+            <span className="inline-block w-2 h-2 rounded-full bg-teal-400 animate-pulse flex-shrink-0" />
+            <span className="font-semibold text-white">PROTOTYPE:</span>
+            <span className="hidden sm:inline">LOKSETU is an independent GovTech research system. Verified external services open on official government portals.</span>
+            <span className="sm:hidden">GovTech research demo • Portals open in new tab</span>
           </div>
-          <div className="flex items-center gap-3 text-[11px]">
+          <div className="hidden sm:flex items-center gap-3 text-[11px]">
             <span className="text-teal-400 font-medium">Digital Public Infrastructure (DPI) Ready</span>
             <span className="text-slate-500">•</span>
             <span className="text-slate-400">DPDP Act 2023 Aligned</span>
@@ -82,10 +83,10 @@ export const Header: React.FC = () => {
       </div>
 
       {/* Main Navigation Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-2">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-16 gap-2">
           {/* Brand Logo */}
-          <Link href="/" className="hover:opacity-95 transition-opacity">
+          <Link href="/" className="hover:opacity-95 transition-opacity flex-shrink-0">
             <Logo size="md" showTagline={false} />
           </Link>
 
@@ -113,22 +114,23 @@ export const Header: React.FC = () => {
           </nav>
 
           {/* Right Action Tools: Language, Notifications, Demo Switcher */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             {/* Language Selector */}
             <button
               onClick={toggleLanguage}
-              className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors border border-slate-200"
+              className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors border border-slate-200 cursor-pointer"
               title="Toggle English / తెలుగు"
             >
               <Languages className="w-3.5 h-3.5 text-teal-600" />
-              <span className="font-semibold">{language === 'en' ? 'తెలుగు' : 'English'}</span>
+              <span className="font-semibold hidden sm:inline">{language === 'en' ? 'తెలుగు' : 'English'}</span>
+              <span className="font-semibold sm:hidden">{language === 'en' ? 'తె' : 'EN'}</span>
             </button>
 
             {/* Notifications Dropdown */}
             <div className="relative">
               <button
                 onClick={() => setNotifDropdownOpen(!notifDropdownOpen)}
-                className="relative p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200"
+                className="relative p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 cursor-pointer"
                 title="Notifications"
               >
                 <Bell className="w-4 h-4" />
@@ -142,7 +144,7 @@ export const Header: React.FC = () => {
               {notifDropdownOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setNotifDropdownOpen(false)} />
-                  <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white shadow-2xl border border-slate-200 z-50 p-3 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="fixed inset-x-3 top-24 sm:top-auto sm:inset-x-auto sm:absolute sm:right-0 sm:mt-2 w-auto sm:w-96 rounded-xl bg-white shadow-2xl border border-slate-200 z-50 p-3 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
                     <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                       <div className="flex items-center gap-2">
                         <Bell className="w-4 h-4 text-teal-600" />
@@ -195,13 +197,16 @@ export const Header: React.FC = () => {
               )}
             </div>
 
-            {/* Quick Role Switcher */}
-            <DemoRoleSwitcher />
+            {/* Quick Role Switcher (desktop & tablet) */}
+            <div className="hidden md:block">
+              <DemoRoleSwitcher />
+            </div>
 
             {/* Mobile Menu Trigger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200"
+              aria-label="Toggle navigation menu"
+              className="lg:hidden p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors border border-slate-200 cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -211,14 +216,20 @@ export const Header: React.FC = () => {
 
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-2 animate-in slide-in-from-top-4 duration-200">
+        <div className="lg:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top-4 duration-200 max-h-[calc(100dvh-5rem)] overflow-y-auto">
+          <div className="md:hidden pb-2 border-b border-slate-100">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              Active Role / Persona
+            </p>
+            <DemoRoleSwitcher fullWidth />
+          </div>
           <div className="grid grid-cols-1 gap-1">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`px-3 py-2 text-xs font-semibold rounded-lg flex items-center justify-between ${
+                className={`px-3 py-2.5 text-xs font-semibold rounded-lg flex items-center justify-between ${
                   pathname === link.href ? 'bg-teal-50 text-teal-800' : 'text-slate-700 hover:bg-slate-50'
                 }`}
               >

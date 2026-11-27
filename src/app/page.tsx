@@ -78,7 +78,7 @@ export default function HomePage() {
       {/* =========================================================================
           1. HERO SECTION: ASYMMETRIC 2-COLUMN WITH CLEAR CTA HIERARCHY
       ========================================================================= */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white pt-12 pb-16 lg:pt-20 lg:pb-24 border-b border-slate-800">
+      <section className="relative overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-20 lg:pb-24 border-b border-slate-800">
         {/* Subtle geometric dot grid backdrop */}
         <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
         
@@ -87,26 +87,26 @@ export default function HomePage() {
         <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
             
             {/* LEFT COLUMN: HERO NARRATIVE & PRIMARY CTAs (7 COLS) */}
-            <div className="lg:col-span-7 space-y-7 text-left">
+            <div className="lg:col-span-7 space-y-5 sm:space-y-7 text-left">
               
               {/* Category Pill Tag */}
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-semibold tracking-wide">
-                <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-[11px] sm:text-xs font-semibold tracking-wide">
+                <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse flex-shrink-0" />
                 <span>Next-Gen GovTech • Digital Public Infrastructure</span>
               </div>
 
               {/* High-Impact Main Heading */}
               <div className="space-y-3">
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.08]">
+                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.1]">
                   Connecting Citizens.<br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-teal-300 to-emerald-400">
                     Empowering Governance.
                   </span>
                 </h1>
-                <p className="text-base sm:text-lg text-slate-300 max-w-2xl font-normal leading-relaxed">
+                <p className="text-sm sm:text-lg text-slate-300 max-w-2xl font-normal leading-relaxed">
                   LOKSETU bridges the gap between public grievances and government departments. File complaints with AI assistance, track SLA countdowns in real time, and access verified government services directly.
                 </p>
               </div>
