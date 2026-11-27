@@ -153,15 +153,15 @@ export default function HomePage() {
 
             {/* RIGHT COLUMN: INTERACTIVE CITIZEN ACTION HUB (5 COLS) */}
             <div className="lg:col-span-5">
-              <div className="bg-slate-900/90 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden backdrop-blur-md">
+              <div className="bg-slate-950 rounded-2xl border border-slate-800 shadow-sm overflow-hidden">
                 
                 {/* Action Hub Tabs */}
-                <div className="grid grid-cols-3 bg-slate-950/80 border-b border-slate-800 p-1.5 text-xs font-semibold">
+                <div className="grid grid-cols-3 bg-slate-900 border-b border-slate-800 p-1.5 text-xs font-semibold">
                   <button
                     onClick={() => setHeroTab('track')}
-                    className={`py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                    className={`py-2 px-2 sm:px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                       heroTab === 'track'
-                        ? 'bg-teal-500 text-slate-950 font-bold shadow-xs'
+                        ? 'bg-white text-slate-900 font-bold'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
@@ -171,9 +171,9 @@ export default function HomePage() {
 
                   <button
                     onClick={() => setHeroTab('services')}
-                    className={`py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                    className={`py-2 px-2 sm:px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                       heroTab === 'services'
-                        ? 'bg-teal-500 text-slate-950 font-bold shadow-xs'
+                        ? 'bg-white text-slate-900 font-bold'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
@@ -183,9 +183,9 @@ export default function HomePage() {
 
                   <button
                     onClick={() => setHeroTab('ai')}
-                    className={`py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                    className={`py-2 px-2 sm:px-3 rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                       heroTab === 'ai'
-                        ? 'bg-teal-500 text-slate-950 font-bold shadow-xs'
+                        ? 'bg-white text-slate-900 font-bold'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
@@ -196,10 +196,10 @@ export default function HomePage() {
 
                 {/* Tab 1: Live Grievance Tracking */}
                 {heroTab === 'track' && (
-                  <div className="p-6 space-y-5 animate-in fade-in duration-150">
+                  <div className="p-5 sm:p-6 space-y-5">
                     <div>
                       <h3 className="text-base font-bold text-white flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-teal-400" />
+                        <Clock className="w-4 h-4 text-slate-300" />
                         Live Grievance Status Tracker
                       </h3>
                       <p className="text-xs text-slate-400 mt-1">
@@ -215,13 +215,13 @@ export default function HomePage() {
                           value={trackInputId}
                           onChange={(e) => setTrackInputId(e.target.value)}
                           placeholder="e.g. LKS-2026-7841"
-                          className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-teal-500/30 focus:border-teal-400 font-mono"
+                          className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-slate-500 font-mono"
                         />
                       </div>
 
                       <button
                         type="submit"
-                        className="w-full py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-md shadow-teal-500/10 cursor-pointer"
+                        className="w-full py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <span>Check Status & SLA Countdown</span>
                         <ArrowRight className="w-4 h-4" />
@@ -229,9 +229,9 @@ export default function HomePage() {
                     </form>
 
                     {/* Quick Demo Chips */}
-                    <div className="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                    <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                       <span>Click to test live:</span>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-1.5">
                         {['LKS-2026-7841', 'LKS-2026-7842', 'LKS-2026-7844'].map((id) => (
                           <button
                             key={id}
@@ -239,7 +239,7 @@ export default function HomePage() {
                               setTrackInputId(id);
                               router.push(`/complaints/${id}`);
                             }}
-                            className="px-2 py-1 rounded bg-slate-800 text-teal-300 hover:bg-teal-500 hover:text-slate-950 font-mono text-[11px] font-semibold transition-colors"
+                            className="px-2 py-1 rounded bg-slate-800 text-slate-200 hover:bg-white hover:text-slate-900 font-mono text-[11px] font-semibold transition-colors cursor-pointer"
                           >
                             {id}
                           </button>
@@ -251,10 +251,10 @@ export default function HomePage() {
 
                 {/* Tab 2: Quick Government Portals */}
                 {heroTab === 'services' && (
-                  <div className="p-6 space-y-4 animate-in fade-in duration-150">
+                  <div className="p-5 sm:p-6 space-y-4">
                     <div>
                       <h3 className="text-base font-bold text-white flex items-center gap-2">
-                        <Globe className="w-4 h-4 text-teal-400" />
+                        <Globe className="w-4 h-4 text-slate-300" />
                         Access Official State Portals
                       </h3>
                       <p className="text-xs text-slate-400 mt-1">
@@ -269,15 +269,15 @@ export default function HomePage() {
                           href={srv.officialUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="p-3 rounded-xl bg-slate-950 hover:bg-slate-800/80 border border-slate-800 hover:border-teal-500/50 transition-all flex items-center justify-between cursor-pointer group"
+                          className="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 transition-colors flex items-center justify-between cursor-pointer group"
                         >
                           <div className="truncate pr-3">
-                            <p className="text-xs font-bold text-white group-hover:text-teal-300 truncate">
+                            <p className="text-xs font-bold text-white truncate">
                               {srv.name}
                             </p>
                             <p className="text-[11px] text-slate-400 truncate">{srv.departmentName}</p>
                           </div>
-                          <span className="px-2.5 py-1 rounded-lg bg-teal-500/10 text-teal-300 text-xs font-bold flex items-center gap-1 flex-shrink-0 group-hover:bg-teal-500 group-hover:text-slate-950 transition-colors">
+                          <span className="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-semibold flex items-center gap-1 flex-shrink-0 group-hover:bg-white group-hover:text-slate-900 transition-colors">
                             Visit
                             <ArrowUpRight className="w-3 h-3" />
                           </span>
@@ -287,7 +287,7 @@ export default function HomePage() {
 
                     <Link
                       href="/services"
-                      className="block text-center text-xs text-teal-400 hover:text-teal-300 font-semibold pt-1"
+                      className="block text-center text-xs text-slate-300 hover:text-white font-semibold pt-1"
                     >
                       View all {services.length} government schemes & services →
                     </Link>
@@ -296,10 +296,10 @@ export default function HomePage() {
 
                 {/* Tab 3: AI Intake Prompt */}
                 {heroTab === 'ai' && (
-                  <div className="p-6 space-y-4 animate-in fade-in duration-150">
+                  <div className="p-5 sm:p-6 space-y-4">
                     <div>
                       <h3 className="text-base font-bold text-white flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-teal-400" />
+                        <Sparkles className="w-4 h-4 text-slate-300" />
                         Conversational Civic Assistant
                       </h3>
                       <p className="text-xs text-slate-400 mt-1">
@@ -317,7 +317,7 @@ export default function HomePage() {
                         <Link
                           key={idx}
                           href={`/assistant?prompt=${encodeURIComponent(prompt)}`}
-                          className="block p-2.5 rounded-lg bg-slate-950 hover:bg-teal-950/30 border border-slate-800 hover:border-teal-500/40 text-slate-300 hover:text-teal-200 transition-colors"
+                          className="block p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white transition-colors"
                         >
                           &quot;{prompt}&quot;
                         </Link>
@@ -326,7 +326,7 @@ export default function HomePage() {
 
                     <Link
                       href="/assistant"
-                      className="w-full py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+                      className="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs flex items-center justify-center gap-2 transition-colors"
                     >
                       <span>Open Fullscreen AI Chat</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -349,42 +349,42 @@ export default function HomePage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             
             <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-teal-500/10 border border-teal-500/20 text-teal-400 flex items-center justify-center flex-shrink-0">
-                <FileText className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center flex-shrink-0">
+                <FileText className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">{totalCases}</p>
-                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Cases Monitored</p>
+                <p className="text-2xl sm:text-3xl font-bold text-white tracking-tight tabular-nums">{totalCases}</p>
+                <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Cases Monitored</p>
               </div>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
-                <CheckCircle2 className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center flex-shrink-0">
+                <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">{resolutionRate}%</p>
-                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Resolution Rate</p>
+                <p className="text-2xl sm:text-3xl font-bold text-white tracking-tight tabular-nums">{resolutionRate}%</p>
+                <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Resolution Rate</p>
               </div>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center flex-shrink-0">
-                <Clock className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center flex-shrink-0">
+                <Clock className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-extrabold text-sky-400 tracking-tight">28.4 hrs</p>
-                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Avg SLA Turnaround</p>
+                <p className="text-2xl sm:text-3xl font-bold text-white tracking-tight tabular-nums">28.4 hrs</p>
+                <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">Avg SLA Turnaround</p>
               </div>
             </div>
 
             <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center gap-4">
-              <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0">
-                <Building2 className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 flex items-center justify-center flex-shrink-0">
+                <Building2 className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-2xl sm:text-3xl font-extrabold text-amber-400 tracking-tight">8</p>
-                <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">State Departments</p>
+                <p className="text-2xl sm:text-3xl font-bold text-white tracking-tight tabular-nums">8</p>
+                <p className="text-xs font-medium text-slate-400 uppercase tracking-wider">State Departments</p>
               </div>
             </div>
 
@@ -400,7 +400,7 @@ export default function HomePage() {
           
           {/* Section Header */}
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
               Accountability Pipeline
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
@@ -413,87 +413,54 @@ export default function HomePage() {
 
           {/* Stepper Pipeline Cards */}
           <div className="grid grid-cols-1 md:grid-cols-5 gap-4 relative">
-            
-            {/* Step 1 */}
-            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 hover:border-teal-400 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 font-black flex items-center justify-center text-sm mb-4">
-                  01
+            {[
+              {
+                num: '01',
+                title: 'Intake & Assistance',
+                desc: 'Citizen reports issue in Telugu or English. Photos and live GPS coordinates attached automatically.',
+                footer: 'Instant Token Assigned',
+              },
+              {
+                num: '02',
+                title: 'AI Classification',
+                desc: 'Assesses urgency, detects duplicates in the same locality, and maps to the correct administrative officer.',
+                footer: 'Target SLA Bound (24-48h)',
+              },
+              {
+                num: '03',
+                title: 'Officer Workbench',
+                desc: 'Field officer acknowledges case, dispatches maintenance crew, and monitors active countdown clock.',
+                footer: 'Auto-Escalation If Overdue',
+              },
+              {
+                num: '04',
+                title: 'Evidence Resolution',
+                desc: 'Officer uploads physical photographic proof of completed repairs before marking the complaint resolved.',
+                footer: 'Proof Uploaded to Audit Log',
+              },
+              {
+                num: '05',
+                title: 'Citizen Verification',
+                desc: 'Citizen receives closure notification, rates satisfaction, and can dispute or reopen with 1 click if dissatisfied.',
+                footer: 'Citizen Closes the Loop',
+              },
+            ].map((step) => (
+              <div
+                key={step.num}
+                className="bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200 hover:border-slate-300 transition-colors flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-900 font-bold flex items-center justify-center text-sm mb-4">
+                    {step.num}
+                  </div>
+                  <h3 className="text-sm font-bold text-slate-900">{step.title}</h3>
+                  <p className="text-xs text-slate-600 mt-2 leading-relaxed">{step.desc}</p>
                 </div>
-                <h3 className="text-sm font-bold text-slate-900">Intake & Assistance</h3>
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                  Citizen reports issue in Telugu or English. Photos and live GPS coordinates attached automatically.
-                </p>
+                <span className="text-[11px] font-semibold text-slate-700 mt-4 pt-3 border-t border-slate-200 block">
+                  {step.footer}
+                </span>
               </div>
-              <span className="text-[11px] font-semibold text-teal-700 mt-4 pt-3 border-t border-slate-200 block">
-                Instant Token Assigned
-              </span>
-            </div>
-
-            {/* Step 2 */}
-            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 hover:border-sky-400 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-800 font-black flex items-center justify-center text-sm mb-4">
-                  02
-                </div>
-                <h3 className="text-sm font-bold text-slate-900">AI Classification</h3>
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                  Assesses urgency, detects duplicates in the same locality, and maps to the correct administrative officer.
-                </p>
-              </div>
-              <span className="text-[11px] font-semibold text-sky-700 mt-4 pt-3 border-t border-slate-200 block">
-                Target SLA Bound (24-48h)
-              </span>
-            </div>
-
-            {/* Step 3 */}
-            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 hover:border-amber-400 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 font-black flex items-center justify-center text-sm mb-4">
-                  03
-                </div>
-                <h3 className="text-sm font-bold text-slate-900">Officer Workbench</h3>
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                  Field officer acknowledges case, dispatches maintenance crew, and monitors active countdown clock.
-                </p>
-              </div>
-              <span className="text-[11px] font-semibold text-amber-700 mt-4 pt-3 border-t border-slate-200 block">
-                Auto-Escalation If Overdue
-              </span>
-            </div>
-
-            {/* Step 4 */}
-            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 hover:border-emerald-400 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 font-black flex items-center justify-center text-sm mb-4">
-                  04
-                </div>
-                <h3 className="text-sm font-bold text-slate-900">Evidence Resolution</h3>
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                  Officer uploads physical photographic proof of completed repairs before marking the complaint resolved.
-                </p>
-              </div>
-              <span className="text-[11px] font-semibold text-emerald-700 mt-4 pt-3 border-t border-slate-200 block">
-                Proof Uploaded to Audit Log
-              </span>
-            </div>
-
-            {/* Step 5 */}
-            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200 hover:border-purple-400 transition-all flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-800 font-black flex items-center justify-center text-sm mb-4">
-                  05
-                </div>
-                <h3 className="text-sm font-bold text-slate-900">Citizen Verification</h3>
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                  Citizen receives closure notification, rates satisfaction, and can dispute or reopen with 1 click if dissatisfied.
-                </p>
-              </div>
-              <span className="text-[11px] font-semibold text-purple-700 mt-4 pt-3 border-t border-slate-200 block">
-                Citizen Closes the Loop
-              </span>
-            </div>
-
+            ))}
           </div>
         </div>
       </section>
@@ -506,20 +473,20 @@ export default function HomePage() {
           
           <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4">
             <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
                 Verified Public Infrastructure
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
                 Unified Government Services Directory
               </h2>
               <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-                Direct access to statutory welfare schemes, certificate portals, and municipal services across Telangana and Central Government—embedded without redirects.
+                Direct access to statutory welfare schemes, certificate portals, and municipal services across Telangana and Central Government.
               </p>
             </div>
 
             <Link
               href="/services"
-              className="px-5 py-2.5 text-xs sm:text-sm font-bold text-teal-800 hover:text-teal-900 bg-white hover:bg-teal-50 rounded-xl border border-teal-200 shadow-xs flex items-center gap-1.5 transition-colors flex-shrink-0"
+              className="px-5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 hover:text-slate-900 bg-white hover:bg-slate-100 rounded-xl border border-slate-200 shadow-xs flex items-center gap-1.5 transition-colors flex-shrink-0"
             >
               <span>View All {services.length} Services</span>
               <ArrowRight className="w-4 h-4" />
@@ -530,11 +497,11 @@ export default function HomePage() {
             {filteredServices.map((srv) => (
               <div
                 key={srv.id}
-                className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-teal-400 hover:shadow-lg transition-all flex flex-col justify-between space-y-4"
+                className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-colors flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">
                       {srv.category}
                     </span>
                     <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1">
@@ -561,7 +528,7 @@ export default function HomePage() {
                     href={srv.officialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+                    className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     Open Official Website
@@ -581,7 +548,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             
             <div className="lg:col-span-6 space-y-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
                 Persona Workbenches
               </span>
               <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
@@ -613,13 +580,13 @@ export default function HomePage() {
 
             {/* Interactive Role Switcher Card */}
             <div className="lg:col-span-6">
-              <div className="p-6 sm:p-8 rounded-3xl bg-slate-950 text-white border border-slate-800 shadow-2xl space-y-5">
+              <div className="p-6 sm:p-8 rounded-3xl bg-slate-900 text-white border border-slate-800 shadow-sm space-y-5">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                   <div className="flex items-center gap-2.5">
-                    <Users className="w-5 h-5 text-teal-400" />
+                    <Users className="w-5 h-5 text-slate-300" />
                     <h3 className="font-bold text-base text-white">Experience LOKSETU Dashboards</h3>
                   </div>
-                  <span className="text-xs bg-teal-500/20 text-teal-300 px-2.5 py-0.5 rounded-full font-mono font-semibold">
+                  <span className="text-xs bg-slate-800 text-slate-200 px-2.5 py-0.5 rounded-full font-mono font-semibold border border-slate-700">
                     1-Click Switch
                   </span>
                 </div>
@@ -707,7 +674,7 @@ export default function HomePage() {
       <section className="py-16 bg-slate-50 border-b border-slate-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="text-center space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
               Clear & Transparent Answers
             </span>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
@@ -753,7 +720,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="p-6 sm:p-12 rounded-3xl bg-slate-900 text-white border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 shadow-sm">
             <div className="space-y-3 text-center md:text-left">
-              <span className="text-xs font-bold text-teal-400 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
                 Support & Verification Desk
               </span>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
@@ -767,7 +734,7 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/complaints/new"
-                className="px-6 py-3.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-all flex items-center gap-2 shadow-lg shadow-teal-500/20"
+                className="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs sm:text-sm transition-colors flex items-center gap-2"
               >
                 <span>File a Grievance Now</span>
                 <ArrowRight className="w-4 h-4" />
