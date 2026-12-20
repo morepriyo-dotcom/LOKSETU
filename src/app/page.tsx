@@ -29,10 +29,6 @@ export default function HomePage() {
   const [heroTab, setHeroTab] = useState<'track' | 'services' | 'ai'>('track');
 
   const totalCases = complaints.length;
-  const resolvedCases = complaints.filter(
-    (c) => c.status === 'resolved' || c.status === 'closed'
-  ).length;
-  const resolutionRate = totalCases > 0 ? Math.round((resolvedCases / totalCases) * 100) : 0;
 
   const handleTrackSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,32 +112,32 @@ export default function HomePage() {
       {/* =========================================================================
           1. HERO SECTION: ASYMMETRIC 2-COLUMN WITH MINIMAL CIVIC ACCENTS
       ========================================================================= */}
-      <section className="relative overflow-hidden bg-slate-900 text-white pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-20 lg:pb-24 border-b border-slate-800">
+      <section className="relative overflow-hidden bg-slate-900 text-white pt-5 pb-8 sm:pt-12 sm:pb-16 lg:pt-20 lg:pb-24 border-b border-slate-800">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             {/* LEFT COLUMN: HERO NARRATIVE & PRIMARY CTAs */}
-            <div className="lg:col-span-7 space-y-5 sm:space-y-7 text-left">
-              <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200 text-[11px] sm:text-xs font-semibold tracking-wide">
+            <div className="lg:col-span-7 space-y-4 sm:space-y-6 text-left">
+              <div className="inline-flex items-center gap-2 text-teal-300 font-mono text-[11px] uppercase tracking-widest">
                 <TelanganaEmblem size="sm" light={true} />
-                <span>Government of Telangana • తెలంగాణ ప్రభుత్వం</span>
+                <span>ITE&amp;C Telangana &bull; Citizen Grievance Portal</span>
               </div>
 
-              <div className="space-y-3">
-                <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.1]">
+              <div className="space-y-2.5 sm:space-y-3">
+                <h1 className="text-2xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12]">
                   Connecting Citizens.
                   <br />
                   <span className="text-slate-300">Empowering Governance.</span>
                 </h1>
-                <p className="text-sm sm:text-lg text-slate-300 max-w-2xl font-normal leading-relaxed">
+                <p className="text-xs sm:text-lg text-slate-300 max-w-2xl font-normal leading-relaxed">
                   LOKSETU bridges the gap between public grievances and government departments. File complaints with AI assistance, track SLA countdowns in real time, and access verified government services directly.
                 </p>
               </div>
 
               {/* CTA HIERARCHY */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
                 <Link
                   href="/complaints/new"
-                  className="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-sm shadow-sm transition-colors flex items-center justify-center gap-2"
+                  className="px-5 py-3 rounded-lg bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm shadow-sm transition-colors flex items-center justify-center gap-2"
                 >
                   <span>File a Public Grievance</span>
                   <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -149,7 +145,7 @@ export default function HomePage() {
 
                 <Link
                   href="/services"
-                  className="px-6 py-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 font-semibold text-sm border border-slate-700 hover:border-teal-500/40 transition-all flex items-center justify-center gap-2"
+                  className="px-5 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-sm border border-slate-700 transition-colors flex items-center justify-center gap-2"
                 >
                   <Building2 className="w-4 h-4 text-teal-300" />
                   <span>Browse Govt Portals</span>
@@ -157,7 +153,7 @@ export default function HomePage() {
 
                 <Link
                   href="/dashboard"
-                  className="px-4 py-3.5 rounded-xl text-slate-200 hover:text-white hover:bg-slate-800/60 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 border border-transparent hover:border-slate-700"
+                  className="px-4 py-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 hover:text-white text-xs sm:text-sm font-semibold border border-slate-700 transition-colors flex items-center justify-center gap-1.5"
                 >
                   <ArrowRight className="w-4 h-4 text-slate-300" />
                   <span>Open Dashboard</span>
@@ -260,24 +256,9 @@ export default function HomePage() {
                       </button>
                     </form>
 
-                    <div className="pt-2 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-                      <span>Quick test:</span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {['LKS-2026-7841', 'LKS-2026-7842', 'LKS-2026-7844'].map((id) => (
-                          <button
-                            type="button"
-                            key={id}
-                            onClick={() => {
-                              setTrackInputId(id);
-                              router.push(`/complaints/${id}`);
-                            }}
-                            className="px-2 py-1 rounded-lg bg-slate-800 text-teal-300 hover:bg-teal-500 hover:text-slate-950 font-mono text-[11px] font-semibold transition-colors cursor-pointer"
-                          >
-                            {id}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    <p className="pt-2 border-t border-slate-800 font-mono text-[11px] text-slate-400">
+                      Reference ID format: LKS-YYYY-XXXX &bull; Issued upon submission
+                    </p>
                   </div>
                 )}
 
@@ -393,10 +374,10 @@ export default function HomePage() {
               </div>
               <div className="min-w-0">
                 <p className="text-xl sm:text-3xl font-bold text-emerald-300 tracking-tight tabular-nums">
-                  {resolutionRate}%
+                  33
                 </p>
                 <p className="text-[10px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider truncate">
-                  Resolution Rate
+                  Districts Covered
                 </p>
               </div>
             </div>

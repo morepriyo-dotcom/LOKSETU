@@ -3,17 +3,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { TelanganaEmblem } from '@/components/TelanganaEmblem';
-import { useApp } from '@/context/AppContext';
 import {
   ShieldCheck,
   ExternalLink,
-  RotateCcw,
   Scale,
   Lock,
 } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const { resetToDefaultData } = useApp();
 
   const officialPortals = [
     { name: 'Telangana State Portal', url: 'https://www.telangana.gov.in/' },
@@ -29,7 +26,7 @@ export const Footer: React.FC = () => {
   ];
 
   return (
-    <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 pt-10 sm:pt-12 pb-8 mt-auto">
+    <footer className="bg-slate-950 text-slate-300 border-t border-slate-800 pt-10 sm:pt-12 pb-20 sm:pb-8 mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Main Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
@@ -84,18 +81,8 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/login/citizen" className="hover:text-teal-400 transition-colors">
-                  Citizen Login
-                </Link>
-              </li>
-              <li>
-                <Link href="/login/officer" className="hover:text-emerald-400 transition-colors">
-                  Officer &amp; Supervisor Login
-                </Link>
-              </li>
-              <li>
-                <Link href="/login/collector" className="hover:text-indigo-400 transition-colors">
-                  Collector Login
+                <Link href="/login" className="hover:text-teal-400 transition-colors">
+                  Citizen &amp; Official Login
                 </Link>
               </li>
             </ul>
@@ -143,17 +130,7 @@ export const Footer: React.FC = () => {
             © 2026 Government of Telangana • LOKSETU Civic Platform (Department of ITE&amp;C)
           </div>
           <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                if (confirm('Reset database to default seed state?')) resetToDefaultData();
-              }}
-              className="flex items-center gap-1.5 text-slate-400 hover:text-white transition-colors text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer"
-            >
-              <RotateCcw className="w-3 h-3 text-slate-300" />
-              Reset Data
-            </button>
-            <span>TS-GOV-LOKSETU v2.0</span>
+            <span className="font-mono text-[11px] text-slate-400">TS-GOV-LOKSETU v2.0</span>
           </div>
         </div>
       </div>

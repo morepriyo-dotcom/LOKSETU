@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { ChatMessage, processCitizenAssistantMessage } from '@/lib/gemini';
 import { UserRole } from '@/types';
@@ -61,6 +61,7 @@ function getQuickPromptsForRole(role: UserRole): string[] {
 
 export const FloatingAssistantBot: React.FC = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const {
     currentUser,
     complaints,
@@ -258,6 +259,10 @@ export const FloatingAssistantBot: React.FC = () => {
   const quickPrompts = getQuickPromptsForRole(currentUser.role);
   const roleLabel = ROLE_LABELS[currentUser.role];
 
+  if (pathname === '/assistant') {
+    return null;
+  }
+
   return (
     <>
       {/* Floating Side Chat Panel */}
@@ -406,7 +411,7 @@ export const FloatingAssistantBot: React.FC = () => {
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label="Toggle AI Assistant Bot"
-          className="h-12 px-4 rounded-full bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-500 hover:to-teal-600 text-white shadow-xl border border-teal-500/40 flex items-center gap-2 transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+          className="h-10 w-10 sm:w-auto sm:h-11 sm:px-3.5 rounded-full bg-slate-900 hover:bg-teal-800 text-white shadow-lg border border-slate-700 flex items-center justify-center sm:gap-2 transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
         >
           {isOpen ? (
             <X className="w-5 h-5" />

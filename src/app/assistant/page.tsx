@@ -7,7 +7,6 @@ import { ChatMessage, processCitizenAssistantMessage } from '@/lib/gemini';
 import {
   Sparkles,
   Send,
-  Languages,
   ArrowRight,
   Bot,
   User,
@@ -16,14 +15,27 @@ import {
   Building2,
 } from 'lucide-react';
 
+function renderFormattedText(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={idx} className="font-bold text-slate-900">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
 export default function AssistantPage() {
   const router = useRouter();
   const { complaints, submitComplaint, currentUser, language } = useApp();
 
   const [inputMessage, setInputMessage] = useState('');
-  const [chatLanguage, setChatLanguage] = useState<'en' | 'te'>(language);
   const [isProcessing, setIsProcessing] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatLanguage = language;
 
   const initialGreetingEn = `Namaste! I am the **LOKSETU Citizen Assistant**. 
 I can help you:
@@ -162,65 +174,54 @@ What civic issue or service can I assist you with today?`;
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div className="min-h-screen bg-slate-50 py-4 sm:py-6">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3.5 sm:space-y-4">
         {/* Header Bar */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-slate-200 shadow-xs">
-          <div className="space-y-1">
+        <div className="flex items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+          <div className="space-y-0.5 min-w-0">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-xl bg-slate-900 flex items-center justify-center text-white shadow-xs">
-                <Sparkles className="w-4 h-4" />
+              <span className="w-7 h-7 rounded-lg bg-slate-900 flex items-center justify-center text-white flex-shrink-0">
+                <Sparkles className="w-3.5 h-3.5" />
               </span>
-              <h1 className="text-xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-base sm:text-xl font-bold text-slate-900 tracking-tight truncate">
                 LOKSETU AI Assistant
               </h1>
             </div>
-            <p className="text-xs text-slate-500">
-              Natural Language Citizen Support • English & Telugu (తెలుగు) • Ethical GovTech Safeguards
+            <p className="text-xs text-slate-500 truncate">
+              English &amp; Telugu Civic Support &bull; Ethical GovTech Safeguards
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                const next = chatLanguage === 'en' ? 'te' : 'en';
-                setChatLanguage(next);
-              }}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 flex items-center gap-1.5 transition-colors"
-            >
-              <Languages className="w-3.5 h-3.5 text-teal-600" />
-              <span>Language: {chatLanguage === 'en' ? 'తెలుగు' : 'English'}</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setMessages([
-                  {
-                    id: `msg-${Date.now()}`,
-                    sender: 'assistant',
-                    content: chatLanguage === 'te' ? initialGreetingTe : initialGreetingEn,
-                    timestamp: new Date().toISOString(),
-                  },
-                ]);
-              }}
-              className="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-400 hover:text-slate-700"
-              title="Reset Chat"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setMessages([
+                {
+                  id: `msg-${Date.now()}`,
+                  sender: 'assistant',
+                  content: chatLanguage === 'te' ? initialGreetingTe : initialGreetingEn,
+                  timestamp: new Date().toISOString(),
+                },
+              ]);
+            }}
+            className="px-2.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900 text-xs font-medium inline-flex items-center gap-1.5 flex-shrink-0 cursor-pointer"
+            title="Reset Chat"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Reset</span>
+          </button>
         </div>
 
         {/* Ethical Safeguard Notice */}
-        <div className="px-4 py-2.5 rounded-2xl bg-teal-50/70 border border-teal-200 text-[11px] text-teal-900 flex items-center gap-2">
+        <div className="px-3.5 py-2 rounded-xl bg-teal-50/70 border border-teal-200 text-[11px] text-teal-900 flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-teal-600 flex-shrink-0" />
           <span>
-            <strong>AI Safeguards:</strong> AI provides drafts and recommendations. All grievances are submitted with your consent and reviewed by official human officers.
+            <strong>AI Safeguards:</strong> AI provides drafts only. All grievances are reviewed by official human officers.
           </span>
         </div>
 
         {/* Chat Thread Window */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4 min-h-[420px] max-h-[550px] overflow-y-auto">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 h-[calc(100dvh-25rem)] min-h-[220px] max-h-[420px] overflow-y-auto">
           {messages.map((msg) => {
             const isUser = msg.sender === 'user';
             return (
@@ -241,7 +242,9 @@ What civic issue or service can I assist you with today?`;
                       : 'bg-slate-50 border border-slate-200 text-slate-800 rounded-tl-xs shadow-2xs'
                   }`}
                 >
-                  <div className="whitespace-pre-line">{msg.content}</div>
+                  <div className="whitespace-pre-line">
+                    {isUser ? msg.content : renderFormattedText(msg.content)}
+                  </div>
 
                   {/* AI Grievance Draft Card if generated */}
                   {msg.draftComplaint && (

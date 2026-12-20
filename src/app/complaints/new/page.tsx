@@ -19,16 +19,19 @@ import {
 
 export default function NewComplaintPage() {
   const router = useRouter();
-  const { currentUser, submitComplaint, departments, complaints } = useApp();
+  const { currentUser, isAuthenticated, submitComplaint, departments, complaints } = useApp();
 
+  const [guestName, setGuestName] = useState('');
+  const [guestPhone, setGuestPhone] = useState('');
+  const [guestEmail, setGuestEmail] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<ComplaintCategory>('Water Supply');
-  const [district, setDistrict] = useState(currentUser.district || 'Hyderabad');
-  const [mandal, setMandal] = useState(currentUser.mandal || 'Serilingampally');
+  const [district, setDistrict] = useState(isAuthenticated ? currentUser.district || 'Hyderabad' : 'Hyderabad');
+  const [mandal, setMandal] = useState(isAuthenticated ? currentUser.mandal || '' : '');
   const [locality, setLocality] = useState('');
   const [address, setAddress] = useState('');
-  const [pincode, setPincode] = useState('500049');
+  const [pincode, setPincode] = useState('');
   const [priority, setPriority] = useState<ComplaintPriority>('medium');
   const [attachedFiles, setAttachedFiles] = useState<{ id: string; name: string; url: string; type: 'image' | 'document'; uploadedAt: string }[]>([]);
 
@@ -105,15 +108,20 @@ export default function NewComplaintPage() {
       return;
     }
 
+    if (!isAuthenticated && (!guestName.trim() || !guestPhone.trim())) {
+      alert('Please enter your name and mobile number.');
+      return;
+    }
+
     // Match department
     const matchedDept =
       departments.find((d) => d.category === category) || departments[0];
 
     const newComp = submitComplaint({
-      citizenId: currentUser.id,
-      citizenName: currentUser.name,
-      citizenPhone: currentUser.phone,
-      citizenEmail: currentUser.email,
+      citizenId: isAuthenticated ? currentUser.id : `guest-${Date.now()}`,
+      citizenName: isAuthenticated ? currentUser.name : guestName.trim(),
+      citizenPhone: isAuthenticated ? currentUser.phone : guestPhone.trim(),
+      citizenEmail: isAuthenticated ? currentUser.email : guestEmail.trim() || 'citizen@telangana.gov.in',
       title: title.trim(),
       description: description.trim(),
       category,
@@ -127,7 +135,7 @@ export default function NewComplaintPage() {
       priority,
       status: 'submitted',
       attachments: attachedFiles,
-      slaHours: priority === 'critical' ? 12 : priority === 'high' ? 24 : 48,
+      slaHours: priority === 'critical' ? 12 : priority === 'high' ? 24 : priority === 'medium' ? 36 : 48,
     });
 
     router.push(`/complaints/${newComp.id}`);
@@ -175,7 +183,7 @@ export default function NewComplaintPage() {
               type="button"
               onClick={handleAiAssist}
               disabled={isAiLoading || !aiPromptInput.trim()}
-              className="px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 disabled:opacity-50 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors flex-shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 disabled:bg-slate-700 disabled:text-slate-300 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors flex-shrink-0 cursor-pointer disabled:cursor-not-allowed"
             >
               {isAiLoading ? 'Analyzing...' : 'Auto-Fill Form'}
               <Sparkles className="w-3.5 h-3.5" />
@@ -260,9 +268,9 @@ export default function NewComplaintPage() {
 
           {/* Description */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center justify-between">
+            <label className="text-xs font-bold text-slate-900 uppercase tracking-wider flex flex-col sm:flex-row sm:items-center justify-between gap-0.5">
               <span>Detailed Description *</span>
-              <span className="text-[11px] text-slate-400 font-normal">Mention duration &amp; impact</span>
+              <span className="text-[11px] text-slate-400 font-normal normal-case">Mention duration &amp; impact</span>
             </label>
             <textarea
               required
@@ -403,16 +411,53 @@ export default function NewComplaintPage() {
           </div>
 
           {/* Citizen Details Info Strip */}
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-            <div>
-              <p className="font-bold text-slate-900">Submitting as: {currentUser.name}</p>
-              <p className="text-slate-500 text-[11px]">{currentUser.phone} • {currentUser.email}</p>
+          {isAuthenticated ? (
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+              <div>
+                <p className="font-bold text-slate-900">Submitting as: {currentUser.name}</p>
+                <p className="text-slate-500 text-[11px]">{currentUser.phone} &bull; {currentUser.email}</p>
+              </div>
+              <div className="flex items-center gap-1.5 text-teal-700 font-semibold text-[11px] bg-teal-50 px-2.5 py-1 rounded border border-teal-200">
+                <Clock className="w-3.5 h-3.5 text-teal-600" />
+                SLA Target: {priority === 'critical' ? '12 Hours' : priority === 'high' ? '24 Hours' : priority === 'medium' ? '36 Hours' : '48 Hours'}
+              </div>
             </div>
-            <div className="flex items-center gap-1.5 text-teal-700 font-semibold text-[11px] bg-teal-50 px-2.5 py-1 rounded border border-teal-200">
-              <Clock className="w-3.5 h-3.5 text-teal-600" />
-              SLA Target: {priority === 'critical' ? '12 Hours' : priority === 'high' ? '24 Hours' : '48 Hours'}
+          ) : (
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold text-slate-900">Citizen Contact Details</p>
+                <span className="inline-flex items-center gap-1.5 text-teal-700 font-semibold text-[11px] bg-teal-50 px-2.5 py-1 rounded border border-teal-200">
+                  <Clock className="w-3.5 h-3.5 text-teal-600" />
+                  SLA Target: {priority === 'critical' ? '12 Hours' : priority === 'high' ? '24 Hours' : priority === 'medium' ? '36 Hours' : '48 Hours'}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  type="text"
+                  required
+                  value={guestName}
+                  onChange={(e) => setGuestName(e.target.value)}
+                  placeholder="Your Full Name *"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900"
+                />
+                <input
+                  type="tel"
+                  required
+                  value={guestPhone}
+                  onChange={(e) => setGuestPhone(e.target.value)}
+                  placeholder="Mobile Number *"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900"
+                />
+                <input
+                  type="email"
+                  value={guestEmail}
+                  onChange={(e) => setGuestEmail(e.target.value)}
+                  placeholder="Email Address (optional)"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900"
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Submit CTA */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">

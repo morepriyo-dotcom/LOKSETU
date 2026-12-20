@@ -143,11 +143,27 @@ export const LoginFormCard: React.FC<LoginFormCardProps> = ({ portal, redirectTo
 
   if (isClerkEnabled) {
     return (
-      <div className="flex flex-col items-center space-y-4">
+      <div className="flex flex-col items-center space-y-4 w-full">
         <SignIn
           routing="hash"
           signUpUrl="/sign-up"
           fallbackRedirectUrl={redirectTo || portal?.dashboardPath || '/dashboard'}
+          fallback={
+            <div className="w-full max-w-[400px] h-[420px] rounded-2xl border border-slate-200 bg-white p-6 space-y-4 animate-pulse">
+              <div className="h-5 w-40 bg-slate-200 rounded" />
+              <div className="h-3 w-56 bg-slate-100 rounded" />
+              <div className="h-10 w-full bg-slate-100 rounded-lg mt-4" />
+              <div className="h-10 w-full bg-slate-100 rounded-lg" />
+              <div className="h-10 w-full bg-slate-200 rounded-lg mt-2" />
+            </div>
+          }
+          appearance={{
+            elements: {
+              rootBox: 'w-full flex justify-center',
+              card: 'shadow-none border border-slate-200 rounded-2xl bg-white',
+              formButtonPrimary: 'bg-slate-900 hover:bg-teal-800 text-white shadow-none',
+            },
+          }}
         />
       </div>
     );

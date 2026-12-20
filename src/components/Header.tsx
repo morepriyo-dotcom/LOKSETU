@@ -65,6 +65,7 @@ export const Header: React.FC = () => {
     { href: '/services', label: language === 'te' ? 'ప్రభుత్వ సేవలు' : 'Services Directory' },
     { href: '/complaints/new', label: language === 'te' ? 'ఫిర్యాదు నమోదు' : 'File Grievance' },
     { href: '/complaints/track', label: language === 'te' ? 'ట్రాకింగ్' : 'Live Tracker' },
+    { href: '/assistant', label: language === 'te' ? 'AI సహాయకుడు' : 'AI Assistant' },
   ];
 
   return (
@@ -92,9 +93,17 @@ export const Header: React.FC = () => {
       {/* Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-2">
-          {/* Telangana State Emblem */}
+          {/* Telangana State Emblem + LOKSETU Portal Identity */}
           <Link href="/" className="hover:opacity-95 transition-opacity flex items-center gap-2.5 flex-shrink-0 min-w-0">
-            <TelanganaEmblem size="md" showLabel={true} />
+            <TelanganaEmblem size="md" showLabel={false} />
+            <div className="min-w-0 leading-tight">
+              <span className="block text-sm sm:text-base font-black tracking-tight text-slate-900">
+                LOKSETU
+              </span>
+              <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-wider text-teal-800">
+                Telangana Civic Portal
+              </span>
+            </div>
           </Link>
 
           {/* Desktop Navigation Links (No Dashboard link in top bar) */}
@@ -222,8 +231,8 @@ export const Header: React.FC = () => {
             <div className="hidden md:block relative">
               {!isAuthenticated ? (
                 <Link
-                  href="/sign-in"
-                  className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs min-h-[38px]"
+                  href="/login"
+                  className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-teal-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors min-h-[38px]"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>{language === 'te' ? 'లాగిన్' : 'Login'}</span>

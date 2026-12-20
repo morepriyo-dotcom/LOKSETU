@@ -84,7 +84,7 @@ export default function TrackComplaintsPage() {
         <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-8 space-y-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
             <div>
-              <h3 className="text-base font-bold text-slate-900">All Active &amp; Synthetic Test Cases</h3>
+              <h3 className="text-base font-bold text-slate-900">All Submitted Grievances</h3>
               <p className="text-xs text-slate-500">Click any case to inspect real-time timeline and officer evidence</p>
             </div>
             <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md border border-teal-200">
@@ -100,21 +100,21 @@ export default function TrackComplaintsPage() {
                 className="py-4 hover:bg-slate-50/80 rounded-xl px-2 sm:px-3 transition-colors cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 group"
               >
                 <div className="space-y-1.5 w-full sm:flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <span className="font-mono text-xs font-bold text-teal-700">{c.id}</span>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="font-mono text-xs font-bold text-teal-800">{c.id}</span>
                     {getStatusBadge(c.status)}
-                    <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                    <span className="font-mono text-[11px] uppercase font-semibold text-slate-500">
                       {c.priority}
                     </span>
                     {c.isOverdue && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 flex items-center gap-1">
-                        <AlertTriangle className="w-2.5 h-2.5" />
-                        OVERDUE SLA
+                      <span className="font-mono text-[11px] font-bold text-rose-700 inline-flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3" />
+                        OVERDUE
                       </span>
                     )}
                     {c.escalationLevel > 0 && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">
-                        ESCALATED LVL {c.escalationLevel}
+                      <span className="font-mono text-[11px] font-bold text-slate-700">
+                        LVL {c.escalationLevel}
                       </span>
                     )}
                   </div>
@@ -131,7 +131,12 @@ export default function TrackComplaintsPage() {
                     <span>{c.locality}, {c.district}</span>
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3 h-3 text-slate-400 flex-shrink-0" />
-                      {new Date(c.submittedAt).toLocaleDateString()}
+                      {new Date(c.submittedAt).toLocaleDateString('en-IN', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                        timeZone: 'Asia/Kolkata',
+                      })}
                     </span>
                   </div>
                 </div>

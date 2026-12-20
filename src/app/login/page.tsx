@@ -37,13 +37,18 @@ export default function LoginHubPage() {
     <div className="min-h-screen bg-slate-50 py-8 sm:py-12">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Top Brand Banner */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-xs">
-          <div className="space-y-2">
-            <TelanganaEmblem size="lg" showLabel={true} />
-            <p className="text-xs text-slate-500 flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-teal-600 flex-shrink-0" />
-              Role-Separated Authentication • Email &amp; Phone Number Sign-In
-            </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200">
+          <div className="flex items-center gap-3.5">
+            <TelanganaEmblem size="lg" showLabel={false} />
+            <div className="space-y-0.5">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                LOKSETU Authentication Portal
+              </h1>
+              <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-teal-600 flex-shrink-0" />
+                Official Authentication &bull; Verified Account Sign-In
+              </p>
+            </div>
           </div>
 
           {isAuthenticated && (
