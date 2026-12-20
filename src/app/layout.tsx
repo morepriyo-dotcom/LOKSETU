@@ -18,7 +18,9 @@ export const metadata: Metadata = {
   description:
     'Official Government of Telangana citizen grievance redressal, SLA-tracked department accountability, and unified public services portal.',
   icons: {
-    icon: '/favicon.ico',
+    icon: '/images/telangana-official-emblem.jpg',
+    shortcut: '/images/telangana-official-emblem.jpg',
+    apple: '/images/telangana-official-emblem.jpg',
   },
 };
 
