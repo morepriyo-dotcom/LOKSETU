@@ -43,26 +43,26 @@ export default function PlatformDashboard() {
     <DashboardAuthGuard requiredRole="platform_admin">
       <div className="min-h-screen bg-slate-50 py-6 sm:py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          {/* Header */}
-          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 border-t-4 border-t-amber-500 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 w-full md:w-auto">
-              <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-bold flex items-center justify-center flex-shrink-0">
+          {/* Platform Command Header */}
+          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 w-full lg:w-auto">
+              <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 font-bold flex items-center justify-center flex-shrink-0">
                 <Settings className="w-6 h-6" />
               </div>
               <div className="space-y-1 min-w-0 flex-1">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Platform Infrastructure • Least-Privilege Admin
+                </p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight truncate">
+                  <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
                     {currentUser.name}
                   </h1>
-                  <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                     Platform Core Admin
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 font-medium">
+                <p className="text-xs text-slate-500">
                   Infrastructure Nodes, AI Thresholds &amp; Security Event Audit Controls
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  Principle of Least Privilege: Aggregated Metadata &amp; Security Logs
                 </p>
               </div>
             </div>
@@ -74,53 +74,55 @@ export default function PlatformDashboard() {
                   resetToDefaultData();
                 }
               }}
-              className="w-full md:w-auto px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full lg:w-auto px-4 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer flex-shrink-0"
             >
               <RotateCcw className="w-4 h-4" />
               Reset Synthetic Database
             </button>
           </div>
 
-          {/* System Health Indicators */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 border-l-4 border-l-emerald-500 shadow-xs space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Platform Health</span>
+          {/* Attention-First System Health Indicators */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="p-5 rounded-2xl bg-emerald-50/40 border border-emerald-200 shadow-xs space-y-1">
+              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+                <span>Priority • Platform Health</span>
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
               </div>
-              <p className="text-lg sm:text-xl font-black text-emerald-700">Operational 100%</p>
-              <p className="text-[10px] text-slate-400">Next.js Edge / Workers</p>
-            </div>
-
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 border-l-4 border-l-teal-500 shadow-xs space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>AI Classifier Node</span>
-                <Cpu className="w-3.5 h-3.5 text-teal-600" />
-              </div>
-              <p className="text-lg sm:text-xl font-black text-slate-900">Active (Hybrid)</p>
-              <p className="text-[10px] text-slate-400">Avg inference: 180ms</p>
-            </div>
-
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 border-l-4 border-l-indigo-500 shadow-xs space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span>Registered Roles</span>
-                <UserCheck className="w-3.5 h-3.5 text-indigo-600" />
-              </div>
-              <p className="text-lg sm:text-xl font-black text-slate-900 tabular-nums">
-                {allUsers.length} Accounts
+              <p className="text-2xl sm:text-3xl font-extrabold text-emerald-700 tracking-tight">
+                Operational
               </p>
-              <p className="text-[10px] text-slate-400">5 Actor Portals Active</p>
+              <p className="text-xs text-emerald-800/80">100% uptime • Edge Runtime</p>
             </div>
 
-            <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 border-l-4 border-l-amber-500 shadow-xs space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 <span>Security Events</span>
                 <Shield className="w-3.5 h-3.5 text-amber-600" />
               </div>
-              <p className="text-lg sm:text-xl font-black text-slate-900 tabular-nums">
-                {auditLogs.length} Logged
+              <p className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
+                {auditLogs.length}
               </p>
-              <p className="text-[10px] text-slate-400">Immutable ledger trail</p>
+              <p className="text-xs text-slate-500">Immutable ledger trail</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <span>AI Classifier Node</span>
+                <Cpu className="w-3.5 h-3.5 text-teal-600" />
+              </div>
+              <p className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Hybrid</p>
+              <p className="text-xs text-slate-500">Avg inference: 180ms</p>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
+              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <span>Registered Accounts</span>
+                <UserCheck className="w-3.5 h-3.5 text-slate-600" />
+              </div>
+              <p className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
+                {allUsers.length}
+              </p>
+              <p className="text-xs text-slate-500">Role-separated access</p>
             </div>
           </div>
 
