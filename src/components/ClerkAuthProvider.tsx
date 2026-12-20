@@ -1,16 +1,24 @@
 'use client';
 
-import React, { useEffect } from 'react';
-import { ClerkProvider, useUser } from '@clerk/nextjs';
+import React, { createContext, useContext, useEffect, useRef } from 'react';
+import { ClerkProvider, useClerk, useUser } from '@clerk/nextjs';
 import { useApp } from '@/context/AppContext';
 import { findUserByIdentifier } from '@/lib/auth';
 
-const ClerkSessionSync: React.FC = () => {
+type ClerkSignOutFn = (() => Promise<void>) | null;
+
+const ClerkSignOutContext = createContext<ClerkSignOutFn>(null);
+
+export const useClerkSignOut = () => useContext(ClerkSignOutContext);
+
+const ClerkSessionSync: React.FC<{ signingOutRef: React.MutableRefObject<boolean> }> = ({
+  signingOutRef,
+}) => {
   const { isLoaded, isSignedIn, user } = useUser();
   const { allUsers, isAuthenticated, authSession, loginUser } = useApp();
 
   useEffect(() => {
-    if (!isLoaded || !isSignedIn || !user) return;
+    if (signingOutRef.current || !isLoaded || !isSignedIn || !user) return;
 
     const primaryEmail = user.primaryEmailAddress?.emailAddress || '';
     const primaryPhone = user.primaryPhoneNumber?.phoneNumber || '';
@@ -45,15 +53,39 @@ const ClerkSessionSync: React.FC = () => {
       authMode: 'otp',
       loggedInAt: new Date().toISOString(),
     });
-  }, [isLoaded, isSignedIn, user, allUsers, isAuthenticated, authSession?.userId, loginUser]);
+  }, [isLoaded, isSignedIn, user, allUsers, isAuthenticated, authSession?.userId, loginUser, signingOutRef]);
 
   return null;
+};
+
+const ClerkSignOutBridge: React.FC<{
+  signingOutRef: React.MutableRefObject<boolean>;
+  children: React.ReactNode;
+}> = ({ signingOutRef, children }) => {
+  const { signOut } = useClerk();
+
+  const handleClerkSignOut = async () => {
+    signingOutRef.current = true;
+    try {
+      await signOut();
+    } finally {
+      signingOutRef.current = false;
+    }
+  };
+
+  return (
+    <ClerkSignOutContext.Provider value={handleClerkSignOut}>
+      {children}
+    </ClerkSignOutContext.Provider>
+  );
 };
 
 export const ClerkAuthProvider: React.FC<{
   publishableKey?: string;
   children: React.ReactNode;
 }> = ({ publishableKey, children }) => {
+  const signingOutRef = useRef(false);
+
   if (!publishableKey) {
     return <>{children}</>;
   }
@@ -64,8 +96,10 @@ export const ClerkAuthProvider: React.FC<{
       signInUrl="/sign-in"
       signUpUrl="/sign-up"
     >
-      <ClerkSessionSync />
-      {children}
+      <ClerkSignOutBridge signingOutRef={signingOutRef}>
+        <ClerkSessionSync signingOutRef={signingOutRef} />
+        {children}
+      </ClerkSignOutBridge>
     </ClerkProvider>
   );
 };

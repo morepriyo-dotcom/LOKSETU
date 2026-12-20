@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
+import { useClerkSignOut } from '@/components/ClerkAuthProvider';
 import { TelanganaEmblem } from '@/components/TelanganaEmblem';
 import { getActorPortalByRole, getDashboardPathForRole } from '@/lib/auth';
 import {
@@ -22,6 +23,7 @@ import {
 export const Header: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
+  const clerkSignOut = useClerkSignOut();
   const {
     currentUser,
     isAuthenticated,
@@ -36,6 +38,16 @@ export const Header: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+
+  const handleSignOut = async () => {
+    setAccountMenuOpen(false);
+    setMobileMenuOpen(false);
+    if (clerkSignOut) {
+      await clerkSignOut();
+    }
+    logout();
+    router.push('/login');
+  };
 
   const userNotifs = notifications.filter(
     (n) =>
@@ -280,11 +292,7 @@ export const Header: React.FC = () => {
 
                         <button
                           type="button"
-                          onClick={() => {
-                            logout();
-                            setAccountMenuOpen(false);
-                            router.push('/login');
-                          }}
+                          onClick={handleSignOut}
                           className="w-full px-3 py-2.5 rounded-xl hover:bg-rose-50 text-rose-700 font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer text-left"
                         >
                           <LogOut className="w-4 h-4" />
@@ -386,11 +394,7 @@ export const Header: React.FC = () => {
                     </Link>
                     <button
                       type="button"
-                      onClick={() => {
-                        logout();
-                        setMobileMenuOpen(false);
-                        router.push('/login');
-                      }}
+                      onClick={handleSignOut}
                       className="py-2.5 px-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs flex items-center justify-center gap-1.5 min-h-[44px] cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5" />
