@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
-import { DashboardAuthGuard } from '@/components/DashboardAuthGuard';
 import {
   AlertTriangle,
   Search,
@@ -99,7 +98,6 @@ export default function OfficerWorkbenchPage() {
   };
 
   return (
-    <DashboardAuthGuard requiredRole="officer">
       <div className="min-h-screen bg-slate-50 py-6 sm:py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Unified Officer & Supervision Header */}
@@ -596,6 +594,5 @@ export default function OfficerWorkbenchPage() {
           </div>
         )}
       </div>
-    </DashboardAuthGuard>
   );
 }

@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
-import { DashboardAuthGuard } from '@/components/DashboardAuthGuard';
 import {
   Landmark,
   AlertTriangle,
@@ -67,7 +66,6 @@ ${deptBreakdown.map((d) => `${d.code} (${d.name}): Total ${d.total} | Resolved $
   };
 
   return (
-    <DashboardAuthGuard requiredRole="collector">
       <div className="min-h-screen bg-slate-50 py-6 sm:py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Collector Command Header */}
@@ -314,6 +312,5 @@ ${deptBreakdown.map((d) => `${d.code} (${d.name}): Total ${d.total} | Resolved $
           </div>
         </div>
       </div>
-    </DashboardAuthGuard>
   );
 }

@@ -18,7 +18,6 @@ import {
   Award,
   Globe,
   ArrowUpRight,
-  LogIn,
 } from 'lucide-react';
 
 export default function HomePage() {
@@ -157,11 +156,11 @@ export default function HomePage() {
                 </Link>
 
                 <Link
-                  href="/login"
-                  className="px-4 py-3.5 rounded-xl text-amber-300 hover:text-amber-200 hover:bg-slate-800/60 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 border border-transparent hover:border-slate-700"
+                  href="/dashboard"
+                  className="px-4 py-3.5 rounded-xl text-slate-200 hover:text-white hover:bg-slate-800/60 text-xs sm:text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 border border-transparent hover:border-slate-700"
                 >
-                  <LogIn className="w-4 h-4 text-amber-300" />
-                  <span>Actor Login</span>
+                  <ArrowRight className="w-4 h-4 text-slate-300" />
+                  <span>Open Dashboard</span>
                 </Link>
               </div>
 
@@ -608,11 +607,11 @@ export default function HomePage() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/login"
+                href="/dashboard"
                 className="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs sm:text-sm border border-slate-700 transition-colors flex items-center justify-center gap-2"
               >
-                <LogIn className="w-4 h-4 text-slate-300" />
-                <span>Sign In to Dashboard</span>
+                <ArrowRight className="w-4 h-4 text-slate-300" />
+                <span>Open Dashboard</span>
               </Link>
             </div>
           </div>
