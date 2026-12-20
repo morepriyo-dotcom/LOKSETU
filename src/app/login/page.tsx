@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Logo } from '@/components/Logo';
+import { TelanganaEmblem } from '@/components/TelanganaEmblem';
 import { LoginFormCard } from '@/components/LoginFormCard';
 import { ACTOR_PORTALS, ActorSlug } from '@/lib/auth';
 import { useApp } from '@/context/AppContext';
@@ -40,7 +40,7 @@ export default function LoginHubPage() {
         {/* Top Brand Banner */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-xs">
           <div className="space-y-2">
-            <Logo size="lg" showTagline={true} />
+            <TelanganaEmblem size="lg" showLabel={true} />
             <p className="text-xs text-slate-500 flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-teal-600 flex-shrink-0" />
               Role-Separated Authentication • Email &amp; Phone Number Sign-In

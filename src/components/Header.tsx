@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-import { Logo } from '@/components/Logo';
 import { TelanganaEmblem } from '@/components/TelanganaEmblem';
 import { getActorPortalByRole, getDashboardPathForRole } from '@/lib/auth';
 import {
@@ -81,11 +80,9 @@ export const Header: React.FC = () => {
       {/* Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-2">
-          {/* Brand Logo + Telangana State Emblem */}
+          {/* Telangana State Emblem */}
           <Link href="/" className="hover:opacity-95 transition-opacity flex items-center gap-2.5 flex-shrink-0 min-w-0">
-            <TelanganaEmblem size="md" />
-            <div className="h-6 w-px bg-slate-200 hidden sm:block" />
-            <Logo size="md" showTagline={false} />
+            <TelanganaEmblem size="md" showLabel={true} />
           </Link>
 
           {/* Desktop Navigation Links (No Dashboard link in top bar) */}

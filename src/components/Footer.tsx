@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Logo } from '@/components/Logo';
 import { TelanganaEmblem } from '@/components/TelanganaEmblem';
 import { useApp } from '@/context/AppContext';
 import {
@@ -39,7 +38,6 @@ export const Footer: React.FC = () => {
             <div className="flex items-center gap-3 flex-wrap">
               <TelanganaEmblem size="lg" light={true} showLabel={true} />
             </div>
-            <Logo size="lg" light={true} showTagline={true} />
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
               Official Digital Public Infrastructure platform of the Government of Telangana (Department of ITE&amp;C) for citizen grievance redressal, SLA-tracked accountability, and unified state services.
             </p>

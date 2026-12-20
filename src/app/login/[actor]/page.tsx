@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
-import { Logo } from '@/components/Logo';
+import { TelanganaEmblem } from '@/components/TelanganaEmblem';
 import { LoginFormCard } from '@/components/LoginFormCard';
 import { ACTOR_PORTALS, ActorSlug, getActorPortalBySlug } from '@/lib/auth';
 import {
@@ -74,7 +74,7 @@ export default function ActorLoginPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Info Panel */}
           <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 sm:p-7 space-y-6 shadow-xs">
-            <Logo size="md" showTagline={true} />
+            <TelanganaEmblem size="md" showLabel={true} />
 
             <div className={`p-4 rounded-2xl ${portal.accentBg} border ${portal.accentBorder} space-y-3`}>
               <div className="flex items-center gap-3">
