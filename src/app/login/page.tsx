@@ -5,34 +5,33 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { TelanganaEmblem } from '@/components/TelanganaEmblem';
 import { LoginFormCard } from '@/components/LoginFormCard';
-import { ACTOR_PORTALS, ActorSlug } from '@/lib/auth';
+import { useClerkSignOut } from '@/components/ClerkAuthProvider';
 import { useApp } from '@/context/AppContext';
 import { getDashboardPathForRole, getActorPortalByRole } from '@/lib/auth';
 import {
-  User,
-  Wrench,
-  Landmark,
-  Compass,
-  Settings,
   ArrowRight,
   ShieldCheck,
-  CheckCircle2,
   LogOut,
+  FilePlus2,
+  Search,
+  Building2,
+  Sparkles,
+  Lock,
 } from 'lucide-react';
-
-const ACTOR_ICONS: Record<ActorSlug, React.ReactNode> = {
-  citizen: <User className="w-5 h-5" />,
-  officer: <Wrench className="w-5 h-5" />,
-  collector: <Landmark className="w-5 h-5" />,
-  state: <Compass className="w-5 h-5" />,
-  platform: <Settings className="w-5 h-5" />,
-};
 
 export default function LoginHubPage() {
   const searchParams = useSearchParams();
   const redirect = searchParams.get('redirect') || undefined;
   const { isAuthenticated, currentUser, logout } = useApp();
+  const clerkSignOut = useClerkSignOut();
   const activePortal = getActorPortalByRole(currentUser.role);
+
+  const handleSignOut = async () => {
+    if (clerkSignOut) {
+      await clerkSignOut();
+    }
+    logout();
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 py-8 sm:py-12">
@@ -61,7 +60,7 @@ export default function LoginHubPage() {
               </Link>
               <button
                 type="button"
-                onClick={logout}
+                onClick={handleSignOut}
                 className="p-1.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                 title="Sign Out"
               >
@@ -78,62 +77,116 @@ export default function LoginHubPage() {
             <LoginFormCard redirectTo={redirect} />
           </div>
 
-          {/* Right: Separate Login Pages for Each Actor */}
+          {/* Right: Citizen Services & Platform Guide */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 sm:p-7 space-y-4">
-              <div className="space-y-1">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold">
-                  Dedicated Actor Portals
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 sm:p-7 space-y-5">
+              <div className="space-y-1.5">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200 text-[11px] font-bold">
+                  Telangana Citizen Portal
                 </span>
                 <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-                  Separate Login Pages by Stakeholder Role
+                  Public Grievance &amp; Services Access
                 </h2>
-                <p className="text-xs text-slate-600">
-                  Select your specific civic or administrative role to open its dedicated sign-in portal and responsible dashboard.
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Sign in with your verified account to manage grievances, update your citizen profile, and track department SLA progress.
                 </p>
               </div>
 
               <div className="space-y-3">
-                {ACTOR_PORTALS.map((portal) => (
-                  <Link
-                    key={portal.slug}
-                    href={portal.loginPath}
-                    className="block p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-teal-300 hover:shadow-xs transition-all group"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div
-                          className={`w-10 h-10 rounded-xl ${portal.accentBg} ${portal.accentText} border ${portal.accentBorder} flex items-center justify-center flex-shrink-0`}
-                        >
-                          {ACTOR_ICONS[portal.slug]}
-                        </div>
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors">
-                              {portal.title}
-                            </h3>
-                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${portal.badgeClass}`}>
-                              {portal.shortTitle}
-                            </span>
-                          </div>
-                          <p className="text-xs text-slate-500 leading-snug">{portal.subtitle}</p>
-                          <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1">
-                            {portal.highlights.map((h) => (
-                              <span key={h} className="text-[10px] text-slate-600 font-medium flex items-center gap-1">
-                                <CheckCircle2 className={`w-3 h-3 ${portal.accentText}`} />
-                                {h}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
+                <Link
+                  href="/complaints/new"
+                  className="block p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-teal-300 hover:shadow-xs transition-all group"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center flex-shrink-0">
+                        <FilePlus2 className="w-5 h-5" />
                       </div>
-
-                      <span className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 group-hover:text-teal-700 group-hover:border-teal-300 transition-colors flex-shrink-0 self-center">
-                        <ArrowRight className="w-4 h-4" />
-                      </span>
+                      <div className="min-w-0 space-y-0.5">
+                        <h3 className="text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors">
+                          File a New Grievance
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          Submit civic complaints for water, roads, power, sanitation, or municipal services.
+                        </p>
+                      </div>
                     </div>
-                  </Link>
-                ))}
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-teal-700 flex-shrink-0" />
+                  </div>
+                </Link>
+
+                <Link
+                  href="/complaints/track"
+                  className="block p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-teal-300 hover:shadow-xs transition-all group"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center flex-shrink-0">
+                        <Search className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0 space-y-0.5">
+                        <h3 className="text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors">
+                          Track Grievance Status
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          Look up live ticket progress, assigned department, and SLA timelines by Grievance ID.
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-teal-700 flex-shrink-0" />
+                  </div>
+                </Link>
+
+                <Link
+                  href="/services"
+                  className="block p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-teal-300 hover:shadow-xs transition-all group"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center flex-shrink-0">
+                        <Building2 className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0 space-y-0.5">
+                        <h3 className="text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors">
+                          Telangana Public Services
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          Explore official state departments, service workflows, and citizen applications.
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-teal-700 flex-shrink-0" />
+                  </div>
+                </Link>
+
+                <Link
+                  href="/assistant"
+                  className="block p-4 rounded-2xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-teal-300 hover:shadow-xs transition-all group"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center justify-center flex-shrink-0">
+                        <Sparkles className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0 space-y-0.5">
+                        <h3 className="text-sm font-bold text-slate-900 group-hover:text-teal-700 transition-colors">
+                          AI Civic Assistant
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          Get instant guidance in English or Telugu for filing and routing complaints.
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-teal-700 flex-shrink-0" />
+                  </div>
+                </Link>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
+                <Lock className="w-4 h-4 text-teal-700 flex-shrink-0 mt-0.5" />
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  Authentication is secured with verified sessions. Once signed in, you can edit your profile details anytime from your dashboard.
+                </p>
               </div>
             </div>
           </div>
