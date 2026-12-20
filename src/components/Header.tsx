@@ -209,7 +209,7 @@ export const Header: React.FC = () => {
             <div className="hidden md:block relative">
               {!isAuthenticated ? (
                 <Link
-                  href="/login"
+                  href="/sign-in"
                   className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs min-h-[38px]"
                 >
                   <LogIn className="w-3.5 h-3.5" />
@@ -342,12 +342,12 @@ export const Header: React.FC = () => {
             {!isAuthenticated ? (
               <div className="space-y-2">
                 <Link
-                  href="/login"
+                  href="/sign-in"
                   onClick={() => setMobileMenuOpen(false)}
                   className="w-full py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm flex items-center justify-center gap-2 min-h-[44px]"
                 >
                   <LogIn className="w-4 h-4" />
-                  Login with Email or Phone
+                  Sign In with Clerk
                 </Link>
                 <p className="text-[11px] text-slate-500 text-center">
                   Separate login portals available for Citizen, Officer &amp; Supervisor, Collector, State &amp; Admin.

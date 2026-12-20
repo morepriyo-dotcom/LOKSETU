@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { SignIn } from '@clerk/nextjs';
 import { useApp } from '@/context/AppContext';
 import {
   ActorPortalConfig,
@@ -27,6 +28,7 @@ interface LoginFormCardProps {
 export const LoginFormCard: React.FC<LoginFormCardProps> = ({ portal, redirectTo }) => {
   const router = useRouter();
   const { loginUser } = useApp();
+  const isClerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
   const canRegister = !portal || portal.role === 'citizen';
 
@@ -138,6 +140,18 @@ export const LoginFormCard: React.FC<LoginFormCardProps> = ({ portal, redirectTo
   };
 
   const accentBtnClass = portal?.buttonClass || 'bg-slate-900 hover:bg-slate-800 text-white';
+
+  if (isClerkEnabled) {
+    return (
+      <div className="flex flex-col items-center space-y-4">
+        <SignIn
+          routing="hash"
+          signUpUrl="/sign-up"
+          fallbackRedirectUrl={redirectTo || portal?.dashboardPath || '/dashboard'}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8 space-y-6">
