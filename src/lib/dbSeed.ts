@@ -21,6 +21,7 @@ import type {
   PlatformSettings,
 } from '@/types';
 import { getPrisma } from '@/lib/prisma';
+import { hashPassword } from '@/lib/cryptoAuth';
 
 type DbUser = {
   id: string;
@@ -144,6 +145,8 @@ export function mapDbComplaint(c: DbComplaint): Complaint {
 
 async function seedAllTables() {
   const prisma = getPrisma();
+  const defaultPassword = process.env.SEED_DEFAULT_PASSWORD;
+  const defaultPasswordHash = defaultPassword ? hashPassword(defaultPassword) : null;
 
   await prisma.$transaction(async (tx) => {
     await tx.user.createMany({
@@ -153,6 +156,7 @@ async function seedAllTables() {
         email: u.email,
         phone: u.phone,
         role: u.role,
+        passwordHash: defaultPasswordHash,
         canSupervise: Boolean(u.canSupervise),
         district: u.district,
         mandal: u.mandal ?? null,

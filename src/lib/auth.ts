@@ -16,7 +16,6 @@ export interface ActorPortalConfig {
   badgeClass: string;
   buttonClass: string;
   highlights: string[];
-  demoPasscode: string;
 }
 
 export const ACTOR_PORTALS: ActorPortalConfig[] = [
@@ -38,7 +37,6 @@ export const ACTOR_PORTALS: ActorPortalConfig[] = [
       'Real-time SLA countdown & photo proof',
       '1-click dispute & reopen if unresolved',
     ],
-    demoPasscode: 'citizen@123',
   },
   {
     slug: 'officer',
@@ -58,7 +56,6 @@ export const ACTOR_PORTALS: ActorPortalConfig[] = [
       'Mandatory photographic resolution proof',
       'Supervisor escalation & crew reassignment',
     ],
-    demoPasscode: 'officer@123',
   },
   {
     slug: 'collector',
@@ -78,7 +75,6 @@ export const ACTOR_PORTALS: ActorPortalConfig[] = [
       'Departmental accountability matrix',
       'Exportable district audit briefings',
     ],
-    demoPasscode: 'collector@123',
   },
   {
     slug: 'state',
@@ -98,7 +94,6 @@ export const ACTOR_PORTALS: ActorPortalConfig[] = [
       'Recurring civic issue clustering',
       'Executive policy briefing export',
     ],
-    demoPasscode: 'state@123',
   },
   {
     slug: 'platform',
@@ -118,7 +113,6 @@ export const ACTOR_PORTALS: ActorPortalConfig[] = [
       'Immutable security event audit ledger',
       'Synthetic database reset & health monitor',
     ],
-    demoPasscode: 'admin@123',
   },
 ];
 
@@ -158,11 +152,4 @@ export function findUserByIdentifier(
     const phoneMatch = digits.length >= 10 && phoneDigits.endsWith(digits.slice(-10));
     return emailMatch || phoneMatch;
   });
-}
-
-export function verifyDemoPasscode(role: UserRole, passcode: string): boolean {
-  const trimmed = passcode.trim();
-  if (!trimmed) return false;
-  const portal = getActorPortalByRole(role);
-  return trimmed === portal.demoPasscode || trimmed === 'loksetu123' || trimmed === 'demo123';
 }

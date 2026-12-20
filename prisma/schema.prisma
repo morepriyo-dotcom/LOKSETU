@@ -13,6 +13,7 @@ model User {
   email          String   @unique
   phone          String
   role           String
+  passwordHash   String?
   canSupervise   Boolean  @default(false)
   district       String
   mandal         String?
@@ -22,6 +23,20 @@ model User {
   avatar         String?
   badge          String?
   createdAt      DateTime @default(now())
+}
+
+model OtpVerification {
+  id         String    @id @default(cuid())
+  identifier String
+  channel    String
+  codeHash   String
+  role       String?
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([identifier, createdAt])
 }
 
 model Complaint {
