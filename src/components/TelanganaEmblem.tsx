@@ -1,7 +1,17 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { ExternalLink } from 'lucide-react';
+
+/**
+ * Immutable Official Government of Telangana Emblem.
+ * Do not override or replace this asset.
+ */
+export const OFFICIAL_TELANGANA_EMBLEM = Object.freeze({
+  src: '/images/telangana-official-emblem.jpg',
+  alt: 'Official Emblem of the Government of Telangana',
+} as const);
 
 interface TelanganaEmblemProps {
   size?: 'sm' | 'md' | 'lg';
@@ -15,68 +25,35 @@ export const TelanganaEmblem: React.FC<TelanganaEmblemProps> = ({
   showLabel = false,
 }) => {
   const dims = {
-    sm: 'w-7 h-7',
-    md: 'w-9 h-9',
-    lg: 'w-12 h-12',
+    sm: { box: 'w-7 h-7', px: 28 },
+    md: { box: 'w-10 h-10', px: 40 },
+    lg: { box: 'w-14 h-14', px: 56 },
   };
 
   return (
-    <div className="inline-flex items-center gap-2.5 flex-shrink-0">
+    <div className="inline-flex items-center gap-2.5 flex-shrink-0 select-none">
       <div
-        className={`${dims[size]} rounded-full flex items-center justify-center p-1 border ${
-          light
-            ? 'bg-slate-900 border-amber-400/50 text-amber-300'
-            : 'bg-amber-50 border-amber-300 text-amber-800'
-        }`}
+        className={`relative ${dims[size].box} rounded-full overflow-hidden bg-white border border-slate-200 flex-shrink-0`}
         title="Government of Telangana • తెలంగాణ ప్రభుత్వం"
       >
-        <svg viewBox="0 0 64 64" fill="none" className="w-full h-full" aria-hidden="true">
-          {/* Outer Seal Ring */}
-          <circle
-            cx="32"
-            cy="32"
-            r="28"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeDasharray="2 2"
-          />
-          <circle cx="32" cy="32" r="24" stroke="currentColor" strokeWidth="1.5" />
-
-          {/* Kakatiya Kala Thoranam Arch */}
-          <path
-            d="M16 44V26C16 20 23 15 32 15C41 15 48 20 48 26V44"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <path
-            d="M13 26H51"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          {/* Thoranam Pillars */}
-          <line x1="20" y1="26" x2="20" y2="44" stroke="currentColor" strokeWidth="2" />
-          <line x1="44" y1="26" x2="44" y2="44" stroke="currentColor" strokeWidth="2" />
-
-          {/* Central Crest / Charminar Minarets */}
-          <rect x="26" y="29" width="12" height="15" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M29 44V37C29 35.3 30.3 34 32 34C33.7 34 35 35.3 35 37V44" stroke="currentColor" strokeWidth="1.5" />
-          <line x1="26" y1="29" x2="26" y2="23" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          <line x1="38" y1="29" x2="38" y2="23" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="32" cy="21" r="2.2" fill="currentColor" />
-
-          {/* Base Pedestal */}
-          <line x1="14" y1="45.5" x2="50" y2="45.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-        </svg>
+        <Image
+          src={OFFICIAL_TELANGANA_EMBLEM.src}
+          alt={OFFICIAL_TELANGANA_EMBLEM.alt}
+          width={dims[size].px}
+          height={dims[size].px}
+          unoptimized
+          priority
+          draggable={false}
+          className="w-full h-full object-contain pointer-events-none"
+        />
       </div>
 
       {showLabel && (
         <div className="leading-tight text-left">
-          <p className={`text-[10px] font-bold tracking-wider uppercase ${light ? 'text-amber-300' : 'text-amber-800'}`}>
+          <p className={`text-[10px] font-bold tracking-wider uppercase ${light ? 'text-amber-300' : 'text-slate-900'}`}>
             Government of Telangana
           </p>
-          <p className={`text-[11px] font-semibold ${light ? 'text-slate-200' : 'text-slate-700'}`}>
+          <p className={`text-[11px] font-semibold ${light ? 'text-slate-200' : 'text-slate-600'}`}>
             తెలంగాణ ప్రభుత్వం
           </p>
         </div>
