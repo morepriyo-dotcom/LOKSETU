@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
+import { DashboardAuthGuard } from '@/components/DashboardAuthGuard';
 import { PlusCircle, Sparkles, ChevronRight } from 'lucide-react';
 
 export default function CitizenDashboard() {
@@ -16,6 +17,7 @@ export default function CitizenDashboard() {
   const resolvedCases = myComplaints.filter((c) => c.status === 'resolved' || c.status === 'closed');
 
   return (
+    <DashboardAuthGuard requiredRole="citizen">
       <div className="min-h-screen bg-slate-50 py-6 sm:py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Welcome Header */}
@@ -165,5 +167,6 @@ export default function CitizenDashboard() {
           </div>
         </div>
       </div>
+    </DashboardAuthGuard>
   );
 }

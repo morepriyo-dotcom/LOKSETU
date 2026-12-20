@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useApp } from '@/context/AppContext';
+import { DashboardAuthGuard } from '@/components/DashboardAuthGuard';
 import { Compass, AlertTriangle, Download } from 'lucide-react';
 
 export default function StateDashboard() {
@@ -49,6 +50,7 @@ ${sortedRecurringIssues.map(([cat, count]) => `- ${cat}: ${count} active inciden
   };
 
   return (
+    <DashboardAuthGuard requiredRole="state_admin">
       <div className="min-h-screen bg-slate-50 py-6 sm:py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* State Admin Header */}
@@ -252,5 +254,6 @@ ${sortedRecurringIssues.map(([cat, count]) => `- ${cat}: ${count} active inciden
           </div>
         </div>
       </div>
+    </DashboardAuthGuard>
   );
 }

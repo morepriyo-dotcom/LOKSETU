@@ -84,18 +84,18 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/citizen" className="hover:text-teal-400 transition-colors">
-                  Citizen Dashboard
+                <Link href="/login/citizen" className="hover:text-teal-400 transition-colors">
+                  Citizen Login
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/officer" className="hover:text-emerald-400 transition-colors">
-                  Officer &amp; Supervisor Workbench
+                <Link href="/login/officer" className="hover:text-emerald-400 transition-colors">
+                  Officer &amp; Supervisor Login
                 </Link>
               </li>
               <li>
-                <Link href="/dashboard/collector" className="hover:text-indigo-400 transition-colors">
-                  District Collector Command
+                <Link href="/login/collector" className="hover:text-indigo-400 transition-colors">
+                  Collector Login
                 </Link>
               </li>
             </ul>
