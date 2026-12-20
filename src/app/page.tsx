@@ -4,8 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
-import { ACTOR_PORTALS, ActorSlug } from '@/lib/auth';
-import { TelanganaEmblem, TelanganaDepartmentLogos } from '@/components/TelanganaEmblem';
+import { TelanganaEmblem } from '@/components/TelanganaEmblem';
 import {
   ArrowRight,
   Sparkles,
@@ -15,35 +14,19 @@ import {
   Clock,
   CheckCircle2,
   FileText,
-  ExternalLink,
-  Users,
   ChevronDown,
   Award,
   Globe,
   ArrowUpRight,
-  User,
-  Wrench,
-  Landmark,
-  Compass,
-  Settings,
   LogIn,
 } from 'lucide-react';
 
-const ACTOR_ICONS: Record<ActorSlug, React.ReactNode> = {
-  citizen: <User className="w-4 h-4" />,
-  officer: <Wrench className="w-4 h-4" />,
-  collector: <Landmark className="w-4 h-4" />,
-  state: <Compass className="w-4 h-4" />,
-  platform: <Settings className="w-4 h-4" />,
-};
-
 export default function HomePage() {
   const router = useRouter();
-  const { complaints, services, isAuthenticated, currentUser } = useApp();
+  const { complaints, services } = useApp();
 
   const [trackInputId, setTrackInputId] = useState('');
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
-  const [serviceSearch] = useState('');
   const [heroTab, setHeroTab] = useState<'track' | 'services' | 'ai'>('track');
 
   const totalCases = complaints.length;
@@ -58,10 +41,6 @@ export default function HomePage() {
       router.push(`/complaints/${trackInputId.trim().toUpperCase()}`);
     }
   };
-
-  const filteredServices = services
-    .filter((s) => s.popular || s.name.toLowerCase().includes(serviceSearch.toLowerCase()))
-    .slice(0, 6);
 
   const faqs = [
     {
@@ -392,12 +371,7 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================================
-          2. OFFICIAL TELANGANA DEPARTMENTS & PORTALS STRIP
-      ========================================================================= */}
-      <TelanganaDepartmentLogos />
-
-      {/* =========================================================================
-          2B. LIVE ACCOUNTABILITY METRICS PULSE BAR
+          2. LIVE ACCOUNTABILITY METRICS PULSE BAR
       ========================================================================= */}
       <section className="bg-slate-900 border-b border-slate-800 py-6 sm:py-8 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -497,153 +471,66 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================================
-          4. UNIFIED GOVERNMENT SERVICES REPOSITORY
+          4. WHY USE THIS PORTAL: VERIFIED PLATFORM CAPABILITIES
       ========================================================================= */}
       <section className="py-12 sm:py-20 bg-slate-50 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
-          <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-800 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200">
-                Verified Public Infrastructure
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                Unified Government Services Directory
-              </h2>
-              <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-                Direct access to statutory welfare schemes, certificate portals, and municipal services across Telangana and Central Government.
-              </p>
-            </div>
-
-            <Link
-              href="/services"
-              className="w-full sm:w-auto px-5 py-2.5 text-xs sm:text-sm font-bold text-teal-800 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 rounded-xl border border-teal-200 flex items-center justify-center gap-1.5 transition-colors flex-shrink-0"
-            >
-              <span>View All {services.length} Services</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-700 bg-white px-3 py-1 rounded-full border border-slate-200">
+              Platform Capabilities
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Built for Transparent, Accountable Governance
+            </h2>
+            <p className="text-sm text-slate-600 leading-relaxed">
+              Every feature on this portal is engineered to reduce citizen follow-up, enforce clear departmental SLAs, and keep public records auditable.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-            {filteredServices.map((srv) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[
+              {
+                icon: <Sparkles className="w-5 h-5 text-slate-700" />,
+                title: 'Bilingual AI Intake (English & తెలుగు)',
+                desc: 'Describe civic issues in plain English or Telugu. The assistant classifies the department, detects missing location details, and checks for local duplicates.',
+              },
+              {
+                icon: <Clock className="w-5 h-5 text-slate-700" />,
+                title: 'Live SLA Countdown & Auto-Escalation',
+                desc: 'Every grievance receives a unique tracking token (LKS-...) with a 24h–48h target deadline and automatic Level 1 & Level 2 escalation if overdue.',
+              },
+              {
+                icon: <CheckCircle2 className="w-5 h-5 text-slate-700" />,
+                title: 'Photo Proof & 1-Click Citizen Reopen',
+                desc: 'Field officers attach on-site resolution evidence before closing a ticket. If an issue persists, citizens can dispute and reopen it immediately.',
+              },
+              {
+                icon: <Globe className="w-5 h-5 text-slate-700" />,
+                title: 'Assisted Official Portal Handoff',
+                desc: 'Prepare required documents with interactive checklists, copy pre-filled applicant details, and save government portal reference IDs in one place.',
+              },
+              {
+                icon: <Building2 className="w-5 h-5 text-slate-700" />,
+                title: 'Role-Separated Official Workbenches',
+                desc: 'Dedicated dashboards for Citizens, Field Officers, Supervisors, District Collectors, and State Admins keep personal records private and queues focused.',
+              },
+              {
+                icon: <ShieldCheck className="w-5 h-5 text-slate-700" />,
+                title: 'Persistent Audit Trail & DPDP Alignment',
+                desc: 'Backed by PostgreSQL persistence, signed session cookies, and timestamped action logs aligned with Digital Personal Data Protection (DPDP) Act 2023 principles.',
+              },
+            ].map((item) => (
               <div
-                key={srv.id}
-                className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 hover:border-teal-300 hover:shadow-sm transition-all flex flex-col justify-between space-y-4"
+                key={item.title}
+                className="p-6 rounded-2xl bg-white border border-slate-200 space-y-3"
               >
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200">
-                      {srv.category}
-                    </span>
-                    <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
-                      Verified Official
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-base font-bold text-slate-900 leading-snug">{srv.name}</h3>
-                    {srv.nameTe && (
-                      <p className="text-xs text-slate-500 font-medium mt-0.5">{srv.nameTe}</p>
-                    )}
-                  </div>
-
-                  <p className="text-xs sm:text-sm text-slate-600 line-clamp-3 leading-relaxed">
-                    {srv.description}
-                  </p>
+                <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center">
+                  {item.icon}
                 </div>
-
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-xs font-semibold text-slate-500">{srv.departmentCode}</span>
-                  <a
-                    href={srv.officialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    Open Official Website
-                  </a>
-                </div>
+                <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{item.desc}</p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          5. ROLE-BASED ACTOR LOGIN PORTALS
-      ========================================================================= */}
-      <section className="py-12 sm:py-16 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div className="lg:col-span-5 space-y-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-800 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200">
-                Authenticated Role Workbenches
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                Dedicated Login Portals for Every Stakeholder
-              </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                LOKSETU enforces role-separated authentication using Email or Phone Number. Officers and Supervisors operate inside one unified workbench, while Citizens, Collectors, State Admins, and Platform Architects each sign into their dedicated dashboard.
-              </p>
-
-              <div className="pt-2">
-                <Link
-                  href="/login"
-                  className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition-colors shadow-xs"
-                >
-                  <LogIn className="w-4 h-4" />
-                  Open Unified Login Page
-                </Link>
-              </div>
-            </div>
-
-            {/* Separate Actor Login Cards */}
-            <div className="lg:col-span-7">
-              <div className="p-5 sm:p-7 rounded-3xl bg-slate-900 text-white border border-slate-800 shadow-md space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
-                  <div className="flex items-center gap-2.5">
-                    <Users className="w-5 h-5 text-teal-400" />
-                    <h3 className="font-bold text-base text-white">Actor-Specific Login Portals</h3>
-                  </div>
-                  <span className="text-[11px] bg-teal-500/15 text-teal-300 px-2.5 py-0.5 rounded-full font-semibold border border-teal-500/30">
-                    Email / Phone Auth
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
-                  {ACTOR_PORTALS.map((portal) => {
-                    const isCurrentActor = isAuthenticated && currentUser.role === portal.role;
-                    const targetHref = isCurrentActor ? portal.dashboardPath : portal.loginPath;
-
-                    return (
-                      <Link
-                        key={portal.slug}
-                        href={targetHref}
-                        className="p-3.5 rounded-xl bg-slate-950/70 hover:bg-slate-800 border border-slate-800 hover:border-teal-400/50 transition-all group flex items-start gap-3"
-                      >
-                        <div
-                          className={`w-9 h-9 rounded-lg ${portal.accentBg} ${portal.accentText} flex items-center justify-center flex-shrink-0`}
-                        >
-                          {ACTOR_ICONS[portal.slug]}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-1">
-                            <p className="text-xs font-bold text-white group-hover:text-teal-300 truncate">
-                              {portal.shortTitle}
-                            </p>
-                            <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-teal-300 flex-shrink-0" />
-                          </div>
-                          <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">
-                            {isCurrentActor ? 'Signed in • Open Dashboard' : `Login → ${portal.dashboardPath}`}
-                          </p>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
