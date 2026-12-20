@@ -113,6 +113,36 @@ ${deptBreakdown.map((d) => `${d.code} (${d.name}): Total ${d.total} | Resolved $
             </div>
           </div>
 
+          {/* Above-the-Fold Orientation Brief */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200 bg-slate-50/60">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 text-xs">
+              <div className="py-3 sm:pr-4">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">What it is</dt>
+                <dd className="text-slate-700 mt-0.5 leading-snug">
+                  District command ledger for cross-department grievance oversight.
+                </dd>
+              </div>
+              <div className="py-3 sm:px-4">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Who it&apos;s for</dt>
+                <dd className="text-slate-700 mt-0.5 leading-snug">
+                  District Collectors &amp; Magistrates supervising line departments.
+                </dd>
+              </div>
+              <div className="py-3 sm:px-4">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Why it matters</dt>
+                <dd className="text-slate-700 mt-0.5 leading-snug">
+                  Surfaces Level 2 SLA breaches and department bottlenecks for executive action.
+                </dd>
+              </div>
+              <div className="py-3 sm:pl-4">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-teal-800">What to do next</dt>
+                <dd className="text-slate-900 font-medium mt-0.5 leading-snug">
+                  Issue orders on Level 2 escalations or download the district audit briefing.
+                </dd>
+              </div>
+            </dl>
+          </div>
+
           {/* Unified 5-Column District Telemetry Strip */}
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200">
             <div className="grid grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">

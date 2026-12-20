@@ -164,6 +164,36 @@ export default function CitizenDashboard() {
             </div>
           </div>
 
+          {/* Above-the-Fold Orientation Brief */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200 bg-slate-50/60">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 text-xs">
+              <div className="py-3 sm:pr-4">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">What it is</dt>
+                <dd className="text-slate-700 mt-0.5 leading-snug">
+                  Official Telangana citizen grievance &amp; SLA tracking workspace.
+                </dd>
+              </div>
+              <div className="py-3 sm:px-4">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Who it&apos;s for</dt>
+                <dd className="text-slate-700 mt-0.5 leading-snug">
+                  Telangana residents reporting civic issues and tracking resolutions.
+                </dd>
+              </div>
+              <div className="py-3 sm:px-4">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Why it matters</dt>
+                <dd className="text-slate-700 mt-0.5 leading-snug">
+                  Routes every issue to the accountable department with a live SLA deadline.
+                </dd>
+              </div>
+              <div className="py-3 sm:pl-4">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-teal-800">What to do next</dt>
+                <dd className="text-slate-900 font-medium mt-0.5 leading-snug">
+                  File a new grievance, inspect active cases, or update your dossier.
+                </dd>
+              </div>
+            </dl>
+          </div>
+
           {/* Unified Horizontal Metric Strip */}
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200">
             <div className="grid grid-cols-3 divide-x divide-slate-200">

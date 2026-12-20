@@ -145,6 +145,36 @@ export default function OfficerWorkbenchPage() {
             </div>
           </div>
 
+          {/* Above-the-Fold Orientation Brief */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200 bg-slate-50/60">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 text-xs">
+              <div className="py-3 sm:pr-4">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">What it is</dt>
+                <dd className="text-slate-700 mt-0.5 leading-snug">
+                  Unified field action and supervisory escalation workbench.
+                </dd>
+              </div>
+              <div className="py-3 sm:px-4">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Who it&apos;s for</dt>
+                <dd className="text-slate-700 mt-0.5 leading-snug">
+                  Municipal, utility, and engineering officers resolving assigned tickets.
+                </dd>
+              </div>
+              <div className="py-3 sm:px-4">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Why it matters</dt>
+                <dd className="text-slate-700 mt-0.5 leading-snug">
+                  Maintains 24h acknowledgement and 48h resolution SLAs before escalation.
+                </dd>
+              </div>
+              <div className="py-3 sm:pl-4">
+                <dt className="font-mono text-[10px] uppercase tracking-wider text-teal-800">What to do next</dt>
+                <dd className="text-slate-900 font-medium mt-0.5 leading-snug">
+                  Review overdue SLAs first, update field progress, or reassign stalled cases.
+                </dd>
+              </div>
+            </dl>
+          </div>
+
           {/* Unified 4-Column Telemetry Strip */}
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200">
             <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
