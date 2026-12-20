@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { ACTOR_PORTALS, ActorSlug } from '@/lib/auth';
+import { TelanganaEmblem, TelanganaDepartmentLogos } from '@/components/TelanganaEmblem';
 import {
   ArrowRight,
   Sparkles,
@@ -142,9 +143,9 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* LEFT COLUMN: HERO NARRATIVE & PRIMARY CTAs */}
             <div className="lg:col-span-7 space-y-5 sm:space-y-7 text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[11px] sm:text-xs font-semibold tracking-wide">
-                <span className="w-2 h-2 rounded-full bg-teal-400 flex-shrink-0" />
-                <span>Next-Gen GovTech • Digital Public Infrastructure</span>
+              <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200 text-[11px] sm:text-xs font-semibold tracking-wide">
+                <TelanganaEmblem size="sm" light={true} />
+                <span>Government of Telangana • తెలంగాణ ప్రభుత్వం</span>
               </div>
 
               <div className="space-y-3">
@@ -391,7 +392,12 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================================
-          2. LIVE ACCOUNTABILITY METRICS PULSE BAR
+          2. OFFICIAL TELANGANA DEPARTMENTS & PORTALS STRIP
+      ========================================================================= */}
+      <TelanganaDepartmentLogos />
+
+      {/* =========================================================================
+          2B. LIVE ACCOUNTABILITY METRICS PULSE BAR
       ========================================================================= */}
       <section className="bg-slate-900 border-b border-slate-800 py-6 sm:py-8 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

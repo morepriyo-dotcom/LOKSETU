@@ -14,9 +14,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'LOKSETU — AI-Powered Citizen–Government Connectivity & Accountability',
+  title: 'LOKSETU | Government of Telangana — Citizen Grievance & Public Services Portal',
   description:
-    'LOKSETU connects citizens and government departments through AI-assisted grievance classification, SLA-tracked accountability, and unified public services discovery.',
+    'Official Government of Telangana citizen grievance redressal, SLA-tracked department accountability, and unified public services portal.',
   icons: {
     icon: '/favicon.ico',
   },

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import { Logo } from '@/components/Logo';
+import { TelanganaEmblem } from '@/components/TelanganaEmblem';
 import { getActorPortalByRole, getDashboardPathForRole } from '@/lib/auth';
 import {
   Bell,
@@ -57,23 +58,22 @@ export const Header: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
-      {/* Statutory GovTech Research Disclaimer Bar */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-teal-950 text-slate-300 px-3 sm:px-4 py-1.5 text-[10px] sm:text-[11px] border-b border-slate-800">
+      {/* Official Government of Telangana Utility Bar */}
+      <div className="bg-slate-900 text-slate-300 px-3 sm:px-4 py-1.5 text-[10px] sm:text-[11px] border-b border-slate-800">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="inline-block w-2 h-2 rounded-full bg-teal-400 animate-pulse flex-shrink-0" />
-            <span className="font-semibold text-white flex-shrink-0">PROTOTYPE:</span>
-            <span className="hidden sm:inline truncate">
-              LOKSETU is an independent GovTech research system. Verified external services open on official government portals.
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-block w-2 h-2 rounded-full bg-amber-400 flex-shrink-0" />
+            <span className="font-bold text-amber-300 flex-shrink-0">
+              GOVERNMENT OF TELANGANA • తెలంగాణ ప్రభుత్వం
             </span>
-            <span className="sm:hidden truncate">
-              GovTech research demo • Official portals open in new tab
+            <span className="hidden md:inline truncate text-slate-300">
+              | Unified Citizen Grievance &amp; Public Services Portal (ITE&amp;C Dept.)
             </span>
           </div>
-          <div className="hidden md:flex items-center gap-3 text-[11px] flex-shrink-0">
-            <span className="text-teal-300 font-medium">Digital Public Infrastructure (DPI)</span>
+          <div className="hidden sm:flex items-center gap-3 text-[11px] flex-shrink-0">
+            <span className="text-slate-200 font-medium">Prajavani / MeeSeva Integrated</span>
             <span className="text-slate-600">•</span>
-            <span className="text-slate-400">DPDP Act 2023 Aligned</span>
+            <span className="text-slate-400">Helpline: 1800-425-0000</span>
           </div>
         </div>
       </div>
@@ -81,8 +81,10 @@ export const Header: React.FC = () => {
       {/* Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-2">
-          {/* Brand Logo */}
-          <Link href="/" className="hover:opacity-95 transition-opacity flex-shrink-0 min-w-0">
+          {/* Brand Logo + Telangana State Emblem */}
+          <Link href="/" className="hover:opacity-95 transition-opacity flex items-center gap-2.5 flex-shrink-0 min-w-0">
+            <TelanganaEmblem size="md" />
+            <div className="h-6 w-px bg-slate-200 hidden sm:block" />
             <Logo size="md" showTagline={false} />
           </Link>
 

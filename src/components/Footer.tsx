@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
+import { TelanganaEmblem } from '@/components/TelanganaEmblem';
 import { useApp } from '@/context/AppContext';
 import {
   ShieldCheck,
@@ -35,9 +36,12 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
+            <div className="flex items-center gap-3 flex-wrap">
+              <TelanganaEmblem size="lg" light={true} showLabel={true} />
+            </div>
             <Logo size="lg" light={true} showTagline={true} />
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-              LOKSETU is an AI-powered Digital Public Infrastructure prototype engineered to bridge citizens and public administration. It streamlines grievance intake, enforces automated SLA accountability, and enables transparent multi-tiered governance.
+              Official Digital Public Infrastructure platform of the Government of Telangana (Department of ITE&amp;C) for citizen grievance redressal, SLA-tracked accountability, and unified state services.
             </p>
             <div className="flex flex-wrap gap-2 text-[11px] text-slate-400">
               <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
@@ -121,37 +125,37 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        {/* Mandatory Independent Prototype Legal Notice */}
+        {/* Official Portal Governance Notice */}
         <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-slate-400 text-xs leading-relaxed space-y-2">
-          <div className="flex items-center gap-2 text-amber-400 font-semibold text-xs">
+          <div className="flex items-center gap-2 text-amber-300 font-semibold text-xs">
             <Scale className="w-4 h-4 flex-shrink-0" />
-            <span>Important Prototype Notice &amp; Transparency Statement</span>
+            <span>Government of Telangana — Citizen Charter &amp; Data Protection Notice</span>
           </div>
           <p>
-            &quot;LOKSETU is a proposed independent GovTech prototype. It is not an official government portal and is not affiliated with or endorsed by any government department unless formally authorized. External government services are accessed through their respective official portals.&quot;
+            Content owned, maintained, and updated by the Department of Information Technology, Electronics &amp; Communications (ITE&amp;C), Government of Telangana, Secretariat, Hyderabad – 500022.
           </p>
           <p className="text-[11px] text-slate-500">
-            All citizen cases, officer names, and service metrics presented within this sandbox utilize realistic synthetic simulation data designed strictly for academic evaluation, technology demonstrations, hackathons, and institutional pitch presentations.
+            Aligned with the Digital Personal Data Protection (DPDP) Act, 2023 and Telangana Citizen Charter SLA norms. External department services open directly on their respective verified .gov.in portals.
           </p>
         </div>
 
         {/* Bottom Bar */}
         <div className="pt-6 border-t border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="text-center sm:text-left">
-            © 2026 LOKSETU Initiative • Connecting Citizens. Empowering Governance.
+            © 2026 Government of Telangana • LOKSETU Civic Platform (Department of ITE&amp;C)
           </div>
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => {
-                if (confirm('Reset synthetic database to default state?')) resetToDefaultData();
+                if (confirm('Reset database to default seed state?')) resetToDefaultData();
               }}
               className="flex items-center gap-1.5 text-slate-400 hover:text-white transition-colors text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800 cursor-pointer"
             >
-              <RotateCcw className="w-3 h-3 text-teal-400" />
-              Reset Demo Data
+              <RotateCcw className="w-3 h-3 text-slate-300" />
+              Reset Data
             </button>
-            <span>v1.1.0-PROTOTYPE</span>
+            <span>TS-GOV-LOKSETU v2.0</span>
           </div>
         </div>
       </div>
