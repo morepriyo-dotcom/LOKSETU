@@ -68,37 +68,32 @@ ${deptBreakdown.map((d) => `${d.code} (${d.name}): Total ${d.total} | Resolved $
 
   return (
     <DashboardAuthGuard requiredRole="collector">
-      <div className="min-h-screen bg-slate-50 py-6 sm:py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          {/* Collector Command Header */}
-          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 w-full lg:w-auto">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 font-bold flex items-center justify-center flex-shrink-0">
+      <div className="min-h-screen bg-slate-50">
+        {/* Full-Width Collectorate Masthead */}
+        <div className="bg-white border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="w-12 h-12 rounded-lg bg-slate-900 text-white font-bold flex items-center justify-center flex-shrink-0">
                 <Landmark className="w-6 h-6" />
               </div>
-              <div className="space-y-1 min-w-0 flex-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  District Administration • {selectedDistrictName} Collectorate
+              <div className="min-w-0 space-y-1">
+                <p className="font-mono text-[11px] uppercase tracking-widest text-slate-500">
+                  COLLECTORATE COMMAND &bull; {selectedDistrictName.toUpperCase()} DISTRICT
                 </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
-                    {currentUser.name}
-                  </h1>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                    Collector &amp; District Magistrate
-                  </span>
-                </div>
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
+                  {currentUser.name}
+                </h1>
                 <p className="text-xs text-slate-500">
-                  Statutory Oversight: All District Civic Departments &amp; Mandal Officers
+                  Collector &amp; District Magistrate &middot; Statutory Oversight of Line Departments
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto flex-shrink-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-shrink-0">
               <select
                 value={selectedDistrictName}
                 onChange={(e) => setSelectedDistrictName(e.target.value)}
-                className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm sm:text-xs font-semibold text-slate-800 focus:outline-hidden"
+                className="px-3 py-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:border-slate-900"
               >
                 {districts.map((d) => (
                   <option key={d.id} value={d.name}>
@@ -110,7 +105,7 @@ ${deptBreakdown.map((d) => `${d.code} (${d.name}): Total ${d.total} | Resolved $
               <button
                 type="button"
                 onClick={handleExportSummary}
-                className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                className="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-teal-800 text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 Download Audit Briefing
@@ -118,94 +113,97 @@ ${deptBreakdown.map((d) => `${d.code} (${d.name}): Total ${d.total} | Resolved $
             </div>
           </div>
 
-          {/* Attention-First District KPIs */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-            <div
-              className={`p-5 rounded-2xl border shadow-xs space-y-1 col-span-2 lg:col-span-1 ${
-                collectorDeskCases.length > 0
-                  ? 'bg-rose-50/50 border-rose-200'
-                  : 'bg-white border-slate-200'
-              }`}
-            >
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-700 flex items-center gap-1">
-                <ShieldAlert className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>Priority • Lvl 2 Desk</span>
-              </p>
-              <p className="text-3xl sm:text-4xl font-extrabold text-rose-700 tracking-tight tabular-nums">
-                {collectorDeskCases.length}
-              </p>
-              <p className="text-xs text-slate-600">Executive escalations</p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-700 flex items-center gap-1">
-                <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" /> Overdue
-              </p>
-              <p className="text-2xl sm:text-3xl font-bold text-rose-700 tracking-tight tabular-nums">{overdueCases}</p>
-              <p className="text-xs text-slate-500">SLA breached</p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">Pending</p>
-              <p className="text-2xl sm:text-3xl font-bold text-amber-700 tracking-tight tabular-nums">{pendingCases}</p>
-              <p className="text-xs text-slate-500">Under action</p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Resolved</p>
-              <p className="text-2xl sm:text-3xl font-bold text-emerald-700 tracking-tight tabular-nums">{resolvedCases}</p>
-              <p className="text-xs text-slate-500">Closed cases</p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Cases</p>
-              <p className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">{totalCases}</p>
-              <p className="text-xs text-slate-500">{selectedDistrictName}</p>
+          {/* Unified 5-Column District Telemetry Strip */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200">
+            <div className="grid grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+              <div
+                className={`py-4 pr-4 sm:pr-5 col-span-2 lg:col-span-1 ${
+                  collectorDeskCases.length > 0 ? 'border-t-2 border-t-rose-600 -mt-[1px]' : ''
+                }`}
+              >
+                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-rose-700">
+                  Lvl 2 Desk
+                </p>
+                <p className="text-2xl sm:text-3xl font-extrabold text-rose-700 tabular-nums mt-0.5">
+                  {collectorDeskCases.length}
+                </p>
+              </div>
+              <div className="py-4 px-4 sm:px-5">
+                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-rose-700 flex items-center gap-1">
+                  <AlertTriangle className="w-3 h-3" /> Overdue
+                </p>
+                <p className="text-2xl sm:text-3xl font-bold text-rose-700 tabular-nums mt-0.5">
+                  {overdueCases}
+                </p>
+              </div>
+              <div className="py-4 px-4 sm:px-5">
+                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-amber-800">
+                  Pending
+                </p>
+                <p className="text-2xl sm:text-3xl font-bold text-amber-700 tabular-nums mt-0.5">
+                  {pendingCases}
+                </p>
+              </div>
+              <div className="py-4 px-4 sm:px-5">
+                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-emerald-700">
+                  Resolved
+                </p>
+                <p className="text-2xl sm:text-3xl font-bold text-emerald-700 tabular-nums mt-0.5">
+                  {resolvedCases}
+                </p>
+              </div>
+              <div className="py-4 pl-4 sm:pl-5">
+                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-500">
+                  Total Cases
+                </p>
+                <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums mt-0.5">
+                  {totalCases}
+                </p>
+              </div>
             </div>
           </div>
+        </div>
 
-          {/* Collector Level 2 Escalation Spotlight */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+          {/* Collector Level 2 Escalation Executive Strip */}
           {collectorDeskCases.length > 0 && (
-            <div className="p-5 sm:p-6 rounded-2xl bg-slate-900 text-white border border-slate-800 space-y-4 shadow-xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div className="rounded-lg bg-slate-950 text-white border border-slate-800 overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <ShieldAlert className="w-5 h-5 text-teal-400" />
-                  <h2 className="font-bold text-base text-white">
-                    Direct Collector Desk Invocations (Level 2 Escalations)
+                  <ShieldAlert className="w-4 h-4 text-teal-400" />
+                  <h2 className="font-bold text-xs sm:text-sm uppercase tracking-wider text-white">
+                    Direct Collector Desk &bull; Level 2 Escalations
                   </h2>
                 </div>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-200 border border-slate-700 self-start sm:self-center">
-                  Collectorate Executive Notice
+                <span className="font-mono text-[11px] text-slate-400">
+                  {collectorDeskCases.length} EXECUTIVE CASES
                 </span>
               </div>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                These cases have breached officer supervision timelines or represent major public encroachments requiring administrative order.
-              </p>
 
-              <div className="space-y-3">
+              <div className="divide-y divide-slate-800">
                 {collectorDeskCases.map((c) => (
                   <div
                     key={c.id}
-                    className="p-4 rounded-xl bg-slate-800/70 border border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5"
+                    className="px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3.5"
                   >
-                    <div className="space-y-1 text-xs w-full sm:flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
+                    <div className="space-y-1 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-3 text-xs">
                         <span className="font-mono font-bold text-teal-300">{c.id}</span>
-                        <span className="font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px]">
-                          CRITICAL ESCALATION
+                        <span className="font-mono text-[10px] font-bold uppercase text-rose-400">
+                          [CRITICAL ESCALATION]
                         </span>
                       </div>
-                      <p className="font-bold text-white text-sm">{c.title}</p>
+                      <p className="font-semibold text-white text-sm">{c.title}</p>
                       <p className="text-slate-400 text-xs">
-                        {c.locality}, {c.district} • Department: {c.departmentName}
+                        {c.locality}, {c.district} &middot; {c.departmentName}
                       </p>
                     </div>
 
                     <Link
                       href={`/complaints/${c.id}`}
-                      className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors flex-shrink-0"
+                      className="w-full sm:w-auto px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 transition-colors flex-shrink-0"
                     >
-                      Issue Administrative Order
+                      Issue Order
                       <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
@@ -214,57 +212,46 @@ ${deptBreakdown.map((d) => `${d.code} (${d.name}): Total ${d.total} | Resolved $
             </div>
           )}
 
-          {/* Department Performance Matrix */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-5 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          {/* Department Performance Ledger */}
+          <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
-                  Departmental Performance Matrix ({selectedDistrictName})
+                <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">
+                  Departmental Performance Matrix &bull; {selectedDistrictName}
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Comparative resolution rates and workload across district line departments
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Resolution rates and active workload across district line departments
                 </p>
               </div>
-              <span className="text-xs font-bold text-indigo-800 bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200 self-start sm:self-center">
-                {departments.length} Departments Audited
+              <span className="font-mono text-xs text-slate-500">
+                {departments.length} DEPARTMENTS
               </span>
             </div>
 
-            {/* Mobile Card View */}
-            <div className="grid grid-cols-1 gap-3 md:hidden">
+            {/* Mobile Hairline Rows */}
+            <div className="divide-y divide-slate-100 md:hidden">
               {deptBreakdown.map((d) => (
-                <div key={d.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div key={d.id} className="px-5 py-3.5 space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-slate-900">{d.name}</p>
-                      <span className="text-[10px] text-slate-400 font-mono">{d.code}</span>
+                      <span className="text-[11px] text-slate-400 font-mono">{d.code}</span>
                     </div>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded border flex-shrink-0 ${
+                      className={`font-mono text-[11px] font-bold flex-shrink-0 ${
                         d.resolutionRate >= 85
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          ? 'text-emerald-700'
                           : d.resolutionRate >= 70
-                          ? 'bg-amber-50 text-amber-800 border-amber-200'
-                          : 'bg-rose-50 text-rose-700 border-rose-200'
+                          ? 'text-amber-700'
+                          : 'text-rose-700'
                       }`}
                     >
-                      {d.resolutionRate >= 85 ? 'SATISFACTORY' : d.resolutionRate >= 70 ? 'MONITORED' : 'CONCERN'}
+                      {d.resolutionRate}%
                     </span>
                   </div>
-                  <div className="grid grid-cols-3 gap-2 text-center bg-white p-2 rounded-lg border border-slate-100 text-[11px]">
-                    <div>
-                      <span className="text-slate-400 block text-[10px]">Total</span>
-                      <span className="font-bold text-slate-900 tabular-nums">{d.total}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block text-[10px]">Resolved</span>
-                      <span className="font-bold text-emerald-700 tabular-nums">{d.resolved}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block text-[10px]">Rate</span>
-                      <span className="font-bold text-indigo-700 tabular-nums">{d.resolutionRate}%</span>
-                    </div>
-                  </div>
+                  <p className="font-mono text-[11px] text-slate-500">
+                    TOTAL {d.total} &middot; RESOLVED {d.resolved} &middot; PENDING {d.pending}
+                  </p>
                 </div>
               ))}
             </div>

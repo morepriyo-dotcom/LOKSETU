@@ -100,40 +100,36 @@ export default function OfficerWorkbenchPage() {
 
   return (
     <DashboardAuthGuard requiredRole="officer">
-      <div className="min-h-screen bg-slate-50 py-6 sm:py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          {/* Unified Officer & Supervision Command Header */}
-          <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 w-full lg:w-auto">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 font-bold flex items-center justify-center text-lg flex-shrink-0">
+      <div className="min-h-screen bg-slate-50">
+        {/* Full-Width Officer Masthead */}
+        <div className="bg-white border-b border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="w-12 h-12 rounded-lg bg-slate-900 text-white font-bold flex items-center justify-center text-lg flex-shrink-0">
                 {currentUser.name[0]}
               </div>
-              <div className="space-y-1 min-w-0 flex-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                  Officer &amp; Supervisor Workbench • {currentUser.district} District
+              <div className="min-w-0 space-y-1">
+                <p className="font-mono text-[11px] uppercase tracking-widest text-slate-500">
+                  OFFICER &amp; SUPERVISOR WORKBENCH &bull; {currentUser.district.toUpperCase()}
                 </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
-                    {currentUser.name}
-                  </h1>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    {currentUser.departmentName || 'GHMC / HMWSSB'}
-                  </span>
-                </div>
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate">
+                  {currentUser.name}
+                </h1>
                 <p className="text-xs text-slate-500">
-                  {currentUser.designation || 'Field & Superintending Engineer'} • SLA Target: 24h Ack / 48h Resolution
+                  {currentUser.departmentName || 'GHMC / HMWSSB'} &middot;{' '}
+                  {currentUser.designation || 'Field & Superintending Engineer'} &middot; SLA 24h/48h
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto flex-shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   setActiveTab('supervision');
                   setSupervisionFilter('overdue');
                 }}
-                className="px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+                className="px-4 py-2.5 rounded-lg bg-slate-900 hover:bg-teal-800 text-white font-semibold text-xs transition-colors inline-flex items-center gap-2 cursor-pointer"
               >
                 <AlertTriangle className="w-4 h-4" />
                 Review Overdue ({overdueCases.length})
@@ -141,7 +137,7 @@ export default function OfficerWorkbenchPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('workbench')}
-                className="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="px-3.5 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Wrench className="w-4 h-4 text-slate-500" />
                 Field Queue ({pendingCount})
@@ -149,107 +145,110 @@ export default function OfficerWorkbenchPage() {
             </div>
           </div>
 
-          {/* Attention-First KPI Counters */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div
-              className={`p-5 rounded-2xl border shadow-xs space-y-1 ${
-                overdueCases.length > 0
-                  ? 'bg-rose-50/50 border-rose-200'
-                  : 'bg-white border-slate-200'
-              }`}
-            >
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-rose-700 flex items-center gap-1">
-                <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>Priority • Overdue SLAs</span>
-              </p>
-              <p className="text-3xl sm:text-4xl font-extrabold text-rose-700 tracking-tight tabular-nums">
-                {overdueCases.length}
-              </p>
-              <p className="text-xs text-rose-700/80 font-medium">{criticalCount} critical open</p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Department Queue
-              </p>
-              <p className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
-                {assignedComplaints.length}
-              </p>
-              <p className="text-xs text-slate-500">{pendingCount} active pending</p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-800">
-                Disputed / Reopened
-              </p>
-              <p className="text-2xl sm:text-3xl font-bold text-amber-700 tracking-tight tabular-nums">
-                {reopenedCases.length}
-              </p>
-              <p className="text-xs text-slate-500">Needs re-inspection</p>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Active Escalations
-              </p>
-              <p className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight tabular-nums">
-                {escalatedCases.length}
-              </p>
-              <p className="text-xs text-slate-500">Lvl 1 &amp; Lvl 2 tracked</p>
+          {/* Unified 4-Column Telemetry Strip */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200">
+            <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+              <div
+                className={`py-4 pr-4 sm:pr-6 ${
+                  overdueCases.length > 0 ? 'border-t-2 border-t-rose-600 -mt-[1px]' : ''
+                }`}
+              >
+                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-rose-700">
+                  Overdue SLAs ({criticalCount} critical)
+                </p>
+                <p className="text-2xl sm:text-3xl font-extrabold text-rose-700 tabular-nums mt-0.5">
+                  {overdueCases.length}
+                </p>
+              </div>
+              <div className="py-4 px-4 sm:px-6">
+                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-500">
+                  Department Queue
+                </p>
+                <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums mt-0.5">
+                  {assignedComplaints.length}
+                </p>
+              </div>
+              <div className="py-4 px-4 sm:px-6">
+                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-amber-800">
+                  Disputed / Reopened
+                </p>
+                <p className="text-2xl sm:text-3xl font-bold text-amber-700 tabular-nums mt-0.5">
+                  {reopenedCases.length}
+                </p>
+              </div>
+              <div className="py-4 pl-4 sm:pl-6">
+                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-500">
+                  Active Escalations
+                </p>
+                <p className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums mt-0.5">
+                  {escalatedCases.length}
+                </p>
+              </div>
             </div>
           </div>
 
-          {/* Clean Segmented Mode Tabs */}
-          <div className="bg-slate-100 p-1 rounded-xl border border-slate-200 grid grid-cols-2 gap-1">
+          {/* Editorial Underline Tab Navigation */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200 flex items-center gap-6">
             <button
               type="button"
               onClick={() => setActiveTab('workbench')}
-              className={`py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              className={`py-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 cursor-pointer ${
                 activeTab === 'workbench'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'border-slate-900 text-slate-900'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
-              <Wrench className="w-4 h-4 flex-shrink-0 text-teal-700" />
-              <span className="truncate">Field Workbench ({filteredWorkbench.length})</span>
+              <Wrench className="w-4 h-4" />
+              <span>Field Workbench ({filteredWorkbench.length})</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('supervision')}
-              className={`py-2.5 px-3 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              className={`py-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-2 cursor-pointer ${
                 activeTab === 'supervision'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'border-slate-900 text-slate-900'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
-              <ShieldAlert className="w-4 h-4 flex-shrink-0 text-rose-700" />
-              <span className="truncate">Supervision Queue ({overdueCases.length + reopenedCases.length})</span>
+              <ShieldAlert className="w-4 h-4" />
+              <span>Supervision Queue ({overdueCases.length + reopenedCases.length})</span>
             </button>
           </div>
+        </div>
 
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
           {activeTab === 'workbench' ? (
             <>
-              {/* Workbench Filter Bar */}
-              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 text-xs">
-                <div className="relative w-full lg:w-80">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search token, issue title, colony..."
-                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm sm:text-xs text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500"
-                  />
-                </div>
+              {/* Unified Ledger Container: Filter Strip + Case Rows */}
+              <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+                <div className="px-5 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50/50">
+                  <div className="flex items-center gap-2">
+                    <ClipboardList className="w-4 h-4 text-slate-700" />
+                    <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide">
+                      Assigned Field Case Queue
+                    </h2>
+                    <span className="font-mono text-xs text-slate-500">
+                      ({filteredWorkbench.length}/{assignedComplaints.length})
+                    </span>
+                  </div>
 
-                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5">
-                    <span className="font-semibold text-slate-500 text-[11px]">Priority:</span>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 text-xs">
+                    <div className="relative w-full sm:w-64">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search token, issue, locality..."
+                        className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 bg-white text-xs text-slate-900 focus:outline-none focus:border-slate-900"
+                      />
+                    </div>
+
                     <select
                       value={filterPriority}
                       onChange={(e) => setFilterPriority(e.target.value)}
-                      className="px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-medium text-slate-700 text-sm sm:text-xs"
+                      className="px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-medium text-slate-700 text-xs"
                     >
                       <option value="All">All Priorities</option>
                       <option value="critical">Critical</option>
@@ -257,14 +256,11 @@ export default function OfficerWorkbenchPage() {
                       <option value="medium">Medium</option>
                       <option value="low">Low</option>
                     </select>
-                  </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5">
-                    <span className="font-semibold text-slate-500 text-[11px]">Status:</span>
                     <select
                       value={filterStatus}
                       onChange={(e) => setFilterStatus(e.target.value)}
-                      className="px-2.5 py-2 rounded-xl border border-slate-200 bg-white font-medium text-slate-700 text-sm sm:text-xs"
+                      className="px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-medium text-slate-700 text-xs"
                     >
                       <option value="All">All Statuses</option>
                       <option value="submitted">Submitted</option>
@@ -276,26 +272,8 @@ export default function OfficerWorkbenchPage() {
                     </select>
                   </div>
                 </div>
-              </div>
 
-              {/* Assigned Cases List */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4 shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                      <ClipboardList className="w-4 h-4 text-emerald-600" />
-                      Assigned Field Case Queue
-                    </h2>
-                    <p className="text-xs text-slate-500">
-                      Acknowledge cases, deploy repair crews, and upload resolution proof
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                    {filteredWorkbench.length} of {assignedComplaints.length}
-                  </span>
-                </div>
-
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-slate-100 px-5">
                   {filteredWorkbench.map((c) => (
                     <div
                       key={c.id}
