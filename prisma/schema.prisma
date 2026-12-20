@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id
+  name           String
+  email          String   @unique
+  phone          String
+  role           String
+  canSupervise   Boolean  @default(false)
+  district       String
+  mandal         String?
+  departmentId   String?
+  departmentName String?
+  designation    String?
+  avatar         String?
+  badge          String?
+  createdAt      DateTime @default(now())
+}
+
+model Complaint {
+  id                         String    @id
+  citizenId                  String
+  citizenName                String
+  citizenPhone               String
+  citizenEmail               String?
+  title                      String
+  description                String
+  category                   String
+  departmentId               String
+  departmentName             String
+  district                   String
+  mandal                     String
+  locality                   String
+  address                    String
+  pincode                    String
+  coordinates                Json?
+  attachments                Json
+  priority                   String
+  status                     String
+  assignedOfficerId          String?
+  assignedOfficerName        String?
+  assignedOfficerDesignation String?
+  supervisorId               String?
+  supervisorName             String?
+  slaHours                   Int
+  slaDeadline                DateTime
+  submittedAt                DateTime  @default(now())
+  acknowledgedAt             DateTime?
+  resolvedAt                 DateTime?
+  closedAt                   DateTime?
+  isOverdue                  Boolean   @default(false)
+  escalationLevel            Int       @default(0)
+  aiAssessment               Json
+  actionHistory              Json
+  citizenFeedback            Json?
+  reopenReason               String?
+  reopenCount                Int       @default(0)
+  resolutionEvidence         Json?
+}
+
+model Notification {
+  id            String   @id
+  recipientId   String
+  recipientRole String
+  title         String
+  message       String
+  type          String
+  read          Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  link          String?
+}
+
+model AuditLog {
+  id         String   @id
+  timestamp  DateTime @default(now())
+  actorId    String
+  actorName  String
+  actorRole  String
+  action     String
+  entityType String   @default("system")
+  entityId   String
+  details    String
+  ipAddress  String   @default("127.0.0.1")
+  severity   String
+}
+
+model PlatformSetting {
+  id                       String  @id @default("default")
+  aiScreeningThreshold     Int     @default(75)
+  autoEscalationHours      Int     @default(48)
+  enableGeminiRealtime     Boolean @default(true)
+  enableSmsNotifications   Boolean @default(true)
+  enableEmailNotifications Boolean @default(true)
+  maintenanceMode          Boolean @default(false)
+  enforceMfaForOfficials   Boolean @default(true)
+  activeLanguage           String  @default("en")
+}
+
+model ServiceApplication {
+  id              String   @id
+  serviceId       String
+  serviceName     String
+  portalName      String
+  referenceNumber String
+  notes           String   @default("")
+  userId          String   @default("guest")
+  savedAt         DateTime @default(now())
+}

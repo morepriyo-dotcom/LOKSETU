@@ -333,7 +333,7 @@ What civic issue or service can I assist you with today?`;
                 ? 'మీ ప్రజా సమస్యను ఇక్కడ టైప్ చేయండి (ఉదా: 3 రోజులుగా నీరు రావడం లేదు)...'
                 : 'Type your grievance or question in English or Telugu...'
             }
-            className="flex-1 bg-transparent border-none text-xs sm:text-sm text-slate-900 placeholder-slate-400 px-3 py-1.5 focus:outline-hidden"
+            className="flex-1 bg-transparent border-none text-sm text-slate-900 placeholder-slate-400 px-3 py-1.5 focus:outline-hidden"
           />
           <button
             type="submit"

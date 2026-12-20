@@ -18,8 +18,7 @@ import {
 
 const ROLE_LABELS: Record<UserRole, string> = {
   citizen: 'Citizen',
-  officer: 'Field Officer',
-  supervisor: 'Supervisor',
+  officer: 'Officer & Supervisor',
   collector: 'District Collector',
   state_admin: 'State Admin',
   platform_admin: 'Platform Admin',
@@ -35,14 +34,8 @@ function getQuickPromptsForRole(role: UserRole): string[] {
       ];
     case 'officer':
       return [
-        'Summarize my overdue SLAs',
+        'Summarize overdue SLAs & disputes',
         'Show my critical priority cases',
-        'How many active cases do I have?',
-      ];
-    case 'supervisor':
-      return [
-        'Show disputed or reopened cases',
-        'Summarize overdue SLA breaches',
         'Active escalations summary',
       ];
     case 'collector':
@@ -124,21 +117,14 @@ export const FloatingAssistantBot: React.FC = () => {
     );
 
     if (currentUser.role === 'officer') {
-      if (q.includes('overdue')) {
-        return `You have ${overdue.length} overdue SLA case(s) in queue. Top item: ${overdue[0]?.id ?? 'None'} — ${overdue[0]?.title ?? 'All SLAs on track.'}`;
+      const escalated = complaints.filter((c) => c.escalationLevel > 0);
+      if (q.includes('dispute') || q.includes('reopen') || q.includes('escalat')) {
+        return `Supervision Queue: ${overdue.length} overdue SLAs, ${reopened.length} disputed cases, and ${escalated.length} escalated items.`;
       }
       if (q.includes('critical')) {
         return `There are ${critical.length} active critical-priority case(s). ${critical[0] ? `Highest urgency: ${critical[0].id} (${critical[0].locality}).` : ''}`;
       }
-      return `Officer Queue: ${active.length} active cases, ${overdue.length} overdue SLAs, and ${resolved.length} resolved.`;
-    }
-
-    if (currentUser.role === 'supervisor') {
-      const escalated = complaints.filter((c) => c.escalationLevel > 0);
-      if (q.includes('dispute') || q.includes('reopen')) {
-        return `${reopened.length} citizen-disputed / reopened case(s) require supervisory review.${reopened[0] ? ` Latest: ${reopened[0].id}.` : ''}`;
-      }
-      return `Supervisor Overview: ${overdue.length} overdue SLAs, ${reopened.length} disputed cases, and ${escalated.length} escalated items.`;
+      return `Officer & Supervision Queue: ${active.length} active cases, ${overdue.length} overdue SLAs, ${reopened.length} disputed, and ${resolved.length} resolved.`;
     }
 
     if (currentUser.role === 'collector') {
@@ -276,9 +262,9 @@ export const FloatingAssistantBot: React.FC = () => {
     <>
       {/* Floating Side Chat Panel */}
       {isOpen && (
-        <div className="fixed bottom-20 right-3 sm:right-5 z-50 w-[calc(100vw-1.5rem)] sm:w-96 max-h-[75dvh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+        <div className="fixed bottom-20 inset-x-3 sm:inset-x-auto sm:right-5 z-50 w-auto sm:w-96 max-h-[calc(100dvh-6.5rem)] sm:max-h-[75dvh] bg-white rounded-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
           {/* Panel Header */}
-          <div className="p-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
+          <div className="p-3.5 bg-gradient-to-r from-slate-900 to-teal-900 text-white flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center flex-shrink-0">
                 <Bot className="w-4 h-4 text-teal-400" />
@@ -390,13 +376,13 @@ export const FloatingAssistantBot: React.FC = () => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={`Ask as ${roleLabel}...`}
-              className="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-slate-300"
+              className="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm sm:text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500/30"
             />
             <button
               type="submit"
               disabled={!input.trim() || isSending}
               aria-label="Send message"
-              className="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-white transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white transition-colors cursor-pointer"
             >
               <Send className="w-4 h-4" />
             </button>
@@ -420,14 +406,14 @@ export const FloatingAssistantBot: React.FC = () => {
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label="Toggle AI Assistant Bot"
-          className="h-12 px-4 rounded-full bg-slate-900 hover:bg-slate-800 text-white shadow-xl border border-slate-700 flex items-center gap-2 transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+          className="h-12 px-4 rounded-full bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-500 hover:to-teal-600 text-white shadow-xl border border-teal-500/40 flex items-center gap-2 transition-transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
         >
           {isOpen ? (
             <X className="w-5 h-5" />
           ) : (
             <>
-              <Bot className="w-5 h-5 text-teal-400" />
-              <span className="text-xs font-semibold hidden sm:inline">AI Bot</span>
+              <Bot className="w-5 h-5 text-white" />
+              <span className="text-xs font-bold hidden sm:inline">AI Bot</span>
             </>
           )}
         </button>

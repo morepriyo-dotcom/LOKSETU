@@ -59,19 +59,21 @@ export default function TrackComplaintsPage() {
         <div className="max-w-xl mx-auto">
           <form
             onSubmit={handleSearch}
-            className="flex items-center gap-2 p-2 rounded-2xl bg-white border border-slate-300 shadow-md"
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-2xl bg-white border border-slate-300 shadow-md"
           >
-            <Search className="w-5 h-5 text-slate-400 ml-3 flex-shrink-0" />
-            <input
-              type="text"
-              value={searchId}
-              onChange={(e) => setSearchId(e.target.value)}
-              placeholder="e.g. LKS-2026-7841, LKS-2026-7842..."
-              className="w-full bg-transparent border-none text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden px-2"
-            />
+            <div className="flex items-center gap-2 flex-1 min-w-0 px-2">
+              <Search className="w-5 h-5 text-slate-400 flex-shrink-0" />
+              <input
+                type="text"
+                value={searchId}
+                onChange={(e) => setSearchId(e.target.value)}
+                placeholder="e.g. LKS-2026-7841, LKS-2026-7842..."
+                className="w-full bg-transparent border-none text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden py-1.5"
+              />
+            </div>
             <button
               type="submit"
-              className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex-shrink-0 transition-colors shadow-xs"
+              className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex-shrink-0 transition-colors shadow-xs cursor-pointer"
             >
               Track Case
             </button>
@@ -79,10 +81,10 @@ export default function TrackComplaintsPage() {
         </div>
 
         {/* Recent Cases Index */}
-        <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 space-y-6 shadow-xs">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-8 space-y-6 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
             <div>
-              <h3 className="text-base font-bold text-slate-900">All Active & Synthetic Test Cases</h3>
+              <h3 className="text-base font-bold text-slate-900">All Active &amp; Synthetic Test Cases</h3>
               <p className="text-xs text-slate-500">Click any case to inspect real-time timeline and officer evidence</p>
             </div>
             <span className="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md border border-teal-200">
@@ -95,10 +97,10 @@ export default function TrackComplaintsPage() {
               <div
                 key={c.id}
                 onClick={() => router.push(`/complaints/${c.id}`)}
-                className="py-4 hover:bg-slate-50/80 rounded-xl px-3 transition-colors cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 group"
+                className="py-4 hover:bg-slate-50/80 rounded-xl px-2 sm:px-3 transition-colors cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 group"
               >
-                <div className="space-y-1.5 flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="space-y-1.5 w-full sm:flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <span className="font-mono text-xs font-bold text-teal-700">{c.id}</span>
                     {getStatusBadge(c.status)}
                     <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
@@ -111,26 +113,24 @@ export default function TrackComplaintsPage() {
                       </span>
                     )}
                     {c.escalationLevel > 0 && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800 border border-purple-200">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200">
                         ESCALATED LVL {c.escalationLevel}
                       </span>
                     )}
                   </div>
 
-                  <h4 className="text-sm font-bold text-slate-900 truncate group-hover:text-teal-700 transition-colors">
+                  <h4 className="text-sm font-bold text-slate-900 line-clamp-2 sm:truncate group-hover:text-teal-700 transition-colors">
                     {c.title}
                   </h4>
 
-                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-500">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
                     <span className="flex items-center gap-1">
-                      <Building2 className="w-3 h-3 text-slate-400" />
-                      {c.departmentName}
+                      <Building2 className="w-3 h-3 text-slate-400 flex-shrink-0" />
+                      <span className="truncate max-w-[200px] sm:max-w-none">{c.departmentName}</span>
                     </span>
-                    <span>•</span>
                     <span>{c.locality}, {c.district}</span>
-                    <span>•</span>
                     <span className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3 text-slate-400" />
+                      <Calendar className="w-3 h-3 text-slate-400 flex-shrink-0" />
                       {new Date(c.submittedAt).toLocaleDateString()}
                     </span>
                   </div>

@@ -71,7 +71,16 @@ export const ServiceAssistantModal: React.FC<ServiceAssistantModalProps> = ({
 
   useEffect(() => {
     setSavedApps(loadSavedServiceApplications());
-  }, []);
+    fetch('/api/service-applications')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.configured && Array.isArray(data.applications)) {
+          setSavedApps(data.applications);
+          onApplicationsChange?.(data.applications);
+        }
+      })
+      .catch(() => {});
+  }, [onApplicationsChange]);
 
   useEffect(() => {
     setActiveTab('checklist');
@@ -136,6 +145,11 @@ export const ServiceAssistantModal: React.FC<ServiceAssistantModalProps> = ({
     onApplicationsChange?.(updated);
     setRefNumber('');
     setRefNotes('');
+    fetch('/api/service-applications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...newEntry, userId: currentUser.id }),
+    }).catch(() => {});
   };
 
   const handleDeleteReference = (id: string) => {
@@ -143,6 +157,7 @@ export const ServiceAssistantModal: React.FC<ServiceAssistantModalProps> = ({
     setSavedApps(updated);
     localStorage.setItem(SAVED_APPS_STORAGE_KEY, JSON.stringify(updated));
     onApplicationsChange?.(updated);
+    fetch(`/api/service-applications/${id}`, { method: 'DELETE' }).catch(() => {});
   };
 
   const serviceApps = savedApps.filter((a) => a.serviceId === service.id);
@@ -338,7 +353,7 @@ export const ServiceAssistantModal: React.FC<ServiceAssistantModalProps> = ({
                         type="text"
                         value={field.value}
                         onChange={(e) => field.setter(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                        className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm sm:text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                       />
                       <button
                         type="button"
@@ -393,7 +408,7 @@ export const ServiceAssistantModal: React.FC<ServiceAssistantModalProps> = ({
                     value={refNumber}
                     onChange={(e) => setRefNumber(e.target.value)}
                     placeholder="e.g. MEESEVA-2026-849201 or BHU-11920"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                    className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-sm sm:text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                     required
                   />
                 </div>
@@ -406,7 +421,7 @@ export const ServiceAssistantModal: React.FC<ServiceAssistantModalProps> = ({
                     value={refNotes}
                     onChange={(e) => setRefNotes(e.target.value)}
                     placeholder="e.g. Applied for Income Certificate at Serilingampally"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                    className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-sm sm:text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
                   />
                 </div>
                 <button

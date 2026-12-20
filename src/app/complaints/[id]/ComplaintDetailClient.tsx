@@ -43,6 +43,8 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
   const [selectedStatus, setSelectedStatus] = useState<ComplaintStatus>('in_progress');
   const [isInternalNote, setIsInternalNote] = useState(false);
   const [evidenceUrl, setEvidenceUrl] = useState('');
+  const [showEscalateModal, setShowEscalateModal] = useState(false);
+  const [escalateReasonText, setEscalateReasonText] = useState('');
 
   // Citizen Reopen / Feedback State
   const [reopenReasonText, setReopenReasonText] = useState('');
@@ -109,7 +111,6 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
 
   const isOfficial =
     currentUser.role === 'officer' ||
-    currentUser.role === 'supervisor' ||
     currentUser.role === 'collector' ||
     currentUser.role === 'state_admin' ||
     currentUser.role === 'platform_admin';
@@ -214,28 +215,28 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
           </div>
 
           {/* Metadata Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 text-xs">
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-slate-100 text-xs">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 min-w-0">
               <p className="text-[10px] uppercase font-bold text-slate-400">Department</p>
               <p className="font-bold text-slate-900 mt-0.5 truncate">{complaint.departmentName}</p>
             </div>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <p className="text-[10px] uppercase font-bold text-slate-400">Category & Priority</p>
-              <p className="font-bold text-slate-900 mt-0.5">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 min-w-0">
+              <p className="text-[10px] uppercase font-bold text-slate-400">Category &amp; Priority</p>
+              <p className="font-bold text-slate-900 mt-0.5 truncate">
                 {complaint.category} • <span className="uppercase text-amber-600">{complaint.priority}</span>
               </p>
             </div>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 min-w-0">
               <p className="text-[10px] uppercase font-bold text-slate-400">Location</p>
               <p className="font-bold text-slate-900 mt-0.5 truncate">
                 {complaint.locality}, {complaint.district}
               </p>
             </div>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 min-w-0">
               <p className="text-[10px] uppercase font-bold text-slate-400">SLA Countdown</p>
-              <p className="font-bold text-teal-700 mt-0.5 flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
-                Target: {complaint.slaHours}h ({complaint.slaDeadline.slice(0, 10)})
+              <p className="font-bold text-teal-700 mt-0.5 flex items-center gap-1 truncate">
+                <Clock className="w-3.5 h-3.5 flex-shrink-0" />
+                <span className="truncate">Target: {complaint.slaHours}h ({complaint.slaDeadline.slice(0, 10)})</span>
               </p>
             </div>
           </div>
@@ -479,11 +480,11 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
                   />
                 </div>
 
-                <div className="flex items-center justify-between gap-3 pt-2">
+                <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-2">
                   <button
                     type="button"
                     onClick={() => setShowReopenModal(true)}
-                    className="px-4 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl border border-rose-200 transition-colors flex items-center gap-1.5"
+                    className="w-full sm:w-auto px-4 py-2.5 text-xs font-bold text-rose-600 hover:bg-rose-50 rounded-xl border border-rose-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Problem Not Solved? Reopen Case
@@ -491,9 +492,9 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
 
                   <button
                     type="submit"
-                    className="px-6 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition-colors"
+                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
                   >
-                    Confirm Resolution & Close Case
+                    Confirm Resolution &amp; Close Case
                   </button>
                 </div>
               </form>
@@ -510,7 +511,7 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
                 <h3 className="font-bold text-base text-slate-900">Dispute Resolution & Reopen</h3>
               </div>
               <p className="text-xs text-slate-600">
-                If the field team claimed resolution but the issue persists on the ground, state your reason. The case will be escalated to Superintending Engineer / Supervisor for re-inspection.
+                If the field team claimed resolution but the issue persists on the ground, state your reason. The case will be flagged for Officer Supervision re-inspection.
               </p>
 
               <form onSubmit={handleReopenSubmit} className="space-y-3">
@@ -520,7 +521,7 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
                   value={reopenReasonText}
                   onChange={(e) => setReopenReasonText(e.target.value)}
                   placeholder="e.g. Water came for only 10 minutes and stopped again, or pothole gravel washed away..."
-                  className="w-full p-3 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-rose-500"
+                  className="w-full p-3 rounded-xl border border-slate-300 text-sm sm:text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-rose-500"
                 />
 
                 <div className="flex items-center justify-end gap-2 pt-2">
@@ -543,17 +544,17 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
           </div>
         )}
 
-        {/* OFFICIAL ACTION WORKBENCH (Visible to Officers, Supervisors, Admins) */}
+        {/* OFFICIAL ACTION WORKBENCH (Visible to Officer & Supervision, Collector, Admins) */}
         {isOfficial && (
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border-2 border-teal-500/40 shadow-md space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="bg-white p-5 sm:p-8 rounded-3xl border-2 border-teal-500/40 shadow-md space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-teal-600" />
                 <h3 className="font-bold text-base text-slate-900">
-                  Officer Action & Department Workbench
+                  Officer Action &amp; Supervision Workbench
                 </h3>
               </div>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-800">
+              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
                 Official Access Active
               </span>
             </div>
@@ -565,7 +566,7 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
                   <select
                     value={selectedStatus}
                     onChange={(e) => setSelectedStatus(e.target.value as ComplaintStatus)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-900"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm sm:text-xs font-semibold text-slate-900"
                   >
                     <option value="acknowledged">Acknowledged (Dispatching Team)</option>
                     <option value="in_progress">In Progress (Work Underway)</option>
@@ -583,7 +584,7 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
                     value={evidenceUrl}
                     onChange={(e) => setEvidenceUrl(e.target.value)}
                     placeholder="https://... (photo of patched road / cleared waste)"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-900"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm sm:text-xs text-slate-900"
                   />
                 </div>
               </div>
@@ -598,7 +599,7 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
                   value={officerNote}
                   onChange={(e) => setOfficerNote(e.target.value)}
                   placeholder="Detail field observations, deployed equipment, or repair sleeve applied..."
-                  className="w-full p-3 rounded-xl border border-slate-200 text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500"
+                  className="w-full p-3 rounded-xl border border-slate-200 text-sm sm:text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500"
                 />
               </div>
 
@@ -613,15 +614,12 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
                   <span>Mark as Internal Departmental Note (Hidden from Citizen)</span>
                 </label>
 
-                <div className="flex items-center gap-2">
-                  {currentUser.role === 'supervisor' && (
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                  {currentUser.role === 'officer' && complaint.escalationLevel < 2 && (
                     <button
                       type="button"
-                      onClick={() => {
-                        const reason = prompt('State reason for escalating to District Collector:') || 'SLA Delay';
-                        escalateComplaint(complaint.id, 2, reason);
-                      }}
-                      className="px-3 py-2 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 font-bold text-xs border border-purple-200"
+                      onClick={() => setShowEscalateModal(true)}
+                      className="px-3.5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold text-xs border border-indigo-200 cursor-pointer text-center"
                     >
                       Escalate to Collector (Lvl 2)
                     </button>
@@ -629,13 +627,61 @@ export const ComplaintDetailClient: React.FC<Props> = ({ complaintId }) => {
 
                   <button
                     type="submit"
-                    className="px-6 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs"
+                    className="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-xs cursor-pointer"
                   >
                     Submit Officer Action
                   </button>
                 </div>
               </div>
             </form>
+          </div>
+        )}
+
+        {/* Modal: Escalate to District Collector */}
+        {showEscalateModal && (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/70 backdrop-blur-xs">
+            <div className="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-slate-200">
+              <div className="flex items-center gap-2 text-indigo-600">
+                <ShieldAlert className="w-5 h-5" />
+                <h3 className="font-bold text-base text-slate-900">Escalate to District Collector (Level 2)</h3>
+              </div>
+              <p className="text-xs text-slate-600">
+                Provide a supervisory note explaining why this grievance requires District Collector intervention.
+              </p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  escalateComplaint(complaint.id, 2, escalateReasonText.trim() || 'SLA Delay / Administrative Escalation');
+                  setShowEscalateModal(false);
+                  setEscalateReasonText('');
+                }}
+                className="space-y-3"
+              >
+                <textarea
+                  required
+                  rows={3}
+                  value={escalateReasonText}
+                  onChange={(e) => setEscalateReasonText(e.target.value)}
+                  placeholder="e.g. Repeated SLA breach, inter-departmental clearance required..."
+                  className="w-full p-3 rounded-xl border border-slate-300 text-sm sm:text-xs text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                />
+                <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowEscalateModal(false)}
+                    className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs cursor-pointer"
+                  >
+                    Confirm Escalation
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         )}
 

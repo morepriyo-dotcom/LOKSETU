@@ -81,8 +81,8 @@ export default function ServicesPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by scheme name, certificate, department (e.g. MeeSeva, ePASS, Dharani, GHMC)..."
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                placeholder="Search by scheme name, certificate, department (e.g. MeeSeva, ePASS, GHMC)..."
+                className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
               />
               {searchQuery && (
                 <button
@@ -162,13 +162,14 @@ export default function ServicesPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
                 <button
+                  type="button"
                   onClick={() => setSelectedService(service)}
-                  className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ClipboardList className="w-3.5 h-3.5 text-teal-600" />
-                  Prepare & Apply
+                  Prepare &amp; Apply
                   {savedApps.some((a) => a.serviceId === service.id) && (
                     <BookmarkCheck className="w-3.5 h-3.5 text-emerald-600" />
                   )}
@@ -178,7 +179,7 @@ export default function ServicesPage() {
                   href={service.officialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs transition-colors flex items-center gap-1.5 shadow-xs cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   Open Official Portal

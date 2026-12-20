@@ -14,6 +14,7 @@ import {
   AuditLog,
   PlatformSettings,
   CitizenFeedback,
+  AuthSession,
 } from '@/types';
 import {
   initialUsers,
@@ -30,6 +31,11 @@ import { screenComplaintLocally } from '@/lib/gemini';
 interface AppContextType {
   currentUser: UserProfile;
   allUsers: UserProfile[];
+  isAuthenticated: boolean;
+  authLoaded: boolean;
+  authSession: AuthSession | null;
+  loginUser: (user: UserProfile, session: AuthSession) => void;
+  logout: () => void;
   switchRole: (role: UserRole) => void;
   setCurrentUserById: (userId: string) => void;
   complaints: Complaint[];
@@ -71,8 +77,11 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 const LOCAL_STORAGE_KEY = 'loksetu_platform_state_v1';
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState<UserProfile>(initialUsers[0]); // Default: Citizen
-  const [allUsers] = useState<UserProfile[]>(initialUsers);
+  const [currentUser, setCurrentUser] = useState<UserProfile>(initialUsers[0]); // Default guest/citizen profile
+  const [allUsers, setAllUsers] = useState<UserProfile[]>(initialUsers);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [authLoaded, setAuthLoaded] = useState<boolean>(false);
+  const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [complaints, setComplaints] = useState<Complaint[]>(initialComplaints);
   const [departments] = useState<Department[]>(initialDepartments);
   const [districts] = useState<DistrictMetric[]>(initialDistricts);
@@ -82,7 +91,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [platformSettings, setPlatformSettings] = useState<PlatformSettings>(initialPlatformSettings);
   const [language, setLanguageState] = useState<'en' | 'te'>('en');
 
-  // Load persisted state from localStorage on client mount
+  // Load persisted state from localStorage and hydrate from PostgreSQL API on client mount
   useEffect(() => {
     try {
       const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -92,7 +101,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (parsed.notifications) setNotifications(parsed.notifications);
         if (parsed.auditLogs) setAuditLogs(parsed.auditLogs);
         if (parsed.platformSettings) setPlatformSettings(parsed.platformSettings);
-        if (parsed.currentUserId) {
+        if (parsed.authSession) {
+          setAuthSession(parsed.authSession);
+          setIsAuthenticated(true);
+          if (parsed.customUser && parsed.customUser.id === parsed.authSession.userId) {
+            setCurrentUser(parsed.customUser);
+          } else {
+            const matched = initialUsers.find((u) => u.id === parsed.authSession.userId);
+            if (matched) setCurrentUser(matched);
+          }
+        } else if (parsed.currentUserId) {
           const user = initialUsers.find((u) => u.id === parsed.currentUserId);
           if (user) setCurrentUser(user);
         }
@@ -101,11 +119,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch (e) {
       console.warn('Failed to load state from localStorage:', e);
     }
+
+    fetch('/api/bootstrap')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.configured && !data.error) {
+          if (Array.isArray(data.users) && data.users.length > 0) setAllUsers(data.users);
+          if (Array.isArray(data.complaints)) setComplaints(data.complaints);
+          if (Array.isArray(data.notifications)) setNotifications(data.notifications);
+          if (Array.isArray(data.auditLogs)) setAuditLogs(data.auditLogs);
+          if (data.platformSettings) setPlatformSettings(data.platformSettings);
+          if (data.session?.userId) {
+            setAuthSession(data.session);
+            setIsAuthenticated(true);
+            const matched = (data.users as UserProfile[] | undefined)?.find(
+              (u) => u.id === data.session.userId
+            );
+            if (matched) setCurrentUser(matched);
+          }
+        }
+      })
+      .catch((err) => {
+        console.warn('Backend bootstrap unavailable, using local state:', err);
+      })
+      .finally(() => {
+        setAuthLoaded(true);
+      });
   }, []);
 
   // Save changes to localStorage
-  const persistState = (newComplaints: Complaint[], newNotifs: NotificationItem[], newLogs: AuditLog[], user: UserProfile, lang: 'en' | 'te', settings: PlatformSettings) => {
+  const persistState = (
+    newComplaints: Complaint[],
+    newNotifs: NotificationItem[],
+    newLogs: AuditLog[],
+    user: UserProfile,
+    lang: 'en' | 'te',
+    settings: PlatformSettings,
+    session: AuthSession | null = authSession
+  ) => {
     try {
+      const isSeeded = initialUsers.some((u) => u.id === user.id);
       localStorage.setItem(
         LOCAL_STORAGE_KEY,
         JSON.stringify({
@@ -113,6 +166,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           notifications: newNotifs,
           auditLogs: newLogs,
           currentUserId: user.id,
+          customUser: !isSeeded ? user : undefined,
+          authSession: session,
           language: lang,
           platformSettings: settings,
         })
@@ -122,10 +177,45 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const loginUser = (user: UserProfile, session: AuthSession) => {
+    const loginAudit: AuditLog = {
+      id: `log-${Date.now()}`,
+      timestamp: session.loggedInAt,
+      actorId: user.id,
+      actorName: user.name,
+      actorRole: user.role,
+      action: 'AUTH_SESSION_STARTED',
+      entityType: 'user',
+      entityId: user.id,
+      details: `Authenticated via ${session.method} (${session.authMode}) as ${user.role}.`,
+      ipAddress: '127.0.0.1 (Verified Session)',
+      severity: 'info',
+    };
+    const updatedLogs = [loginAudit, ...auditLogs];
+    setCurrentUser(user);
+    setAuthSession(session);
+    setIsAuthenticated(true);
+    setAuditLogs(updatedLogs);
+    persistState(complaints, notifications, updatedLogs, user, language, platformSettings, session);
+    fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user, session }),
+    }).catch(() => {});
+  };
+
+  const logout = () => {
+    setAuthSession(null);
+    setIsAuthenticated(false);
+    setCurrentUser(initialUsers[0]);
+    persistState(complaints, notifications, auditLogs, initialUsers[0], language, platformSettings, null);
+    fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+  };
+
   const switchRole = (role: UserRole) => {
     const target = allUsers.find((u) => u.role === role) || allUsers[0];
     setCurrentUser(target);
-    persistState(complaints, notifications, auditLogs, target, language, platformSettings);
+    persistState(complaints, notifications, auditLogs, target, language, platformSettings, authSession);
   };
 
   const setCurrentUserById = (userId: string) => {
@@ -231,6 +321,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAuditLogs(updatedLogs);
     persistState(updatedComplaints, updatedNotifs, updatedLogs, currentUser, language, platformSettings);
 
+    fetch('/api/complaints', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newComplaint),
+    }).catch(() => {});
+
     return newComplaint;
   };
 
@@ -319,6 +415,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications(updatedNotifs);
     setAuditLogs(updatedLogs);
     persistState(updatedComplaints, updatedNotifs, updatedLogs, currentUser, language, platformSettings);
+
+    fetch(`/api/complaints/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'status',
+        newStatus,
+        note,
+        evidenceUrls,
+        isInternal,
+        actorId: currentUser.id,
+        actorName: currentUser.name,
+        actorRole: currentUser.role,
+      }),
+    }).catch(() => {});
   };
 
   const assignComplaint = (id: string, officerId: string, officerName: string) => {
@@ -381,6 +492,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications(updatedNotifs);
     setAuditLogs(updatedLogs);
     persistState(updatedComplaints, updatedNotifs, updatedLogs, currentUser, language, platformSettings);
+
+    fetch(`/api/complaints/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'assign',
+        officerId,
+        officerName,
+        actorId: currentUser.id,
+        actorName: currentUser.name,
+        actorRole: currentUser.role,
+      }),
+    }).catch(() => {});
   };
 
   const escalateComplaint = (id: string, level: 1 | 2, reason: string) => {
@@ -413,7 +537,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const notif: NotificationItem = {
       id: `notif-${Date.now()}`,
       recipientId: level === 1 ? 'usr-supervisor-1' : 'usr-collector-1',
-      recipientRole: level === 1 ? 'supervisor' : 'collector',
+      recipientRole: level === 1 ? 'officer' : 'collector',
       title: `Emergency Case Escalated: Level ${level}`,
       message: `Case ${id} has been escalated to your high-priority queue. Reason: ${reason}`,
       link: `/complaints/${id}`,
@@ -444,6 +568,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications(updatedNotifs);
     setAuditLogs(updatedLogs);
     persistState(updatedComplaints, updatedNotifs, updatedLogs, currentUser, language, platformSettings);
+
+    fetch(`/api/complaints/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'escalate',
+        level,
+        reason,
+        actorId: currentUser.id,
+        actorName: currentUser.name,
+        actorRole: currentUser.role,
+      }),
+    }).catch(() => {});
   };
 
   const reopenComplaint = (id: string, reason: string) => {
@@ -476,9 +613,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const notif: NotificationItem = {
       id: `notif-${Date.now()}`,
       recipientId: 'usr-supervisor-1',
-      recipientRole: 'supervisor',
+      recipientRole: 'officer',
       title: 'Grievance Reopened by Citizen',
-      message: `Case ${id} was marked resolved but citizen disputed: "${reason}". Requires supervisor review.`,
+      message: `Case ${id} was marked resolved but citizen disputed: "${reason}". Requires officer supervisory review.`,
       link: `/complaints/${id}`,
       type: 'escalation',
       read: false,
@@ -507,6 +644,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotifications(updatedNotifs);
     setAuditLogs(updatedLogs);
     persistState(updatedComplaints, updatedNotifs, updatedLogs, currentUser, language, platformSettings);
+
+    fetch(`/api/complaints/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'reopen',
+        reason,
+        actorId: currentUser.id,
+        actorName: currentUser.name,
+        actorRole: currentUser.role,
+      }),
+    }).catch(() => {});
   };
 
   const submitFeedback = (id: string, feedback: CitizenFeedback) => {
@@ -554,24 +703,56 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setComplaints(updatedComplaints);
     setAuditLogs(updatedLogs);
     persistState(updatedComplaints, notifications, updatedLogs, currentUser, language, platformSettings);
+
+    fetch(`/api/complaints/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'feedback',
+        feedback,
+        actorId: currentUser.id,
+        actorName: currentUser.name,
+        actorRole: currentUser.role,
+      }),
+    }).catch(() => {});
   };
 
   const markNotificationRead = (id: string) => {
     const updated = notifications.map((n) => (n.id === id ? { ...n, read: true } : n));
     setNotifications(updated);
     persistState(complaints, updated, auditLogs, currentUser, language, platformSettings);
+    fetch('/api/notifications', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    }).catch(() => {});
   };
 
   const clearAllNotifications = () => {
     const updated = notifications.map((n) => ({ ...n, read: true }));
     setNotifications(updated);
     persistState(complaints, updated, auditLogs, currentUser, language, platformSettings);
+    fetch('/api/notifications', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ markAll: true }),
+    }).catch(() => {});
   };
 
   const updatePlatformSettings = (newSettings: Partial<PlatformSettings>) => {
     const updated = { ...platformSettings, ...newSettings };
     setPlatformSettings(updated);
     persistState(complaints, notifications, auditLogs, currentUser, language, updated);
+    fetch('/api/settings', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        settings: newSettings,
+        actorId: currentUser.id,
+        actorName: currentUser.name,
+        actorRole: currentUser.role,
+      }),
+    }).catch(() => {});
   };
 
   const resetToDefaultData = () => {
@@ -585,7 +766,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setAuditLogs(initialAuditLogs);
     setPlatformSettings(initialPlatformSettings);
     setCurrentUser(initialUsers[0]);
+    setAuthSession(null);
+    setIsAuthenticated(false);
     setLanguageState('en');
+    fetch('/api/reset', { method: 'POST' }).catch(() => {});
   };
 
   return (
@@ -593,6 +777,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       value={{
         currentUser,
         allUsers,
+        isAuthenticated,
+        authLoaded,
+        authSession,
+        loginUser,
+        logout,
         switchRole,
         setCurrentUserById,
         complaints,

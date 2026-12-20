@@ -168,8 +168,8 @@ export default function NewComplaintPage() {
               type="text"
               value={aiPromptInput}
               onChange={(e) => setAiPromptInput(e.target.value)}
-              placeholder="e.g., 'Three days no drinking water in Miyapur' or 'కాలనీలో వీధి లైట్లు వెలగడం లేదు'..."
-              className="flex-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-400"
+              placeholder="e.g., 'Three days no drinking water in Miyapur'..."
+              className="flex-1 bg-slate-950/80 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm sm:text-xs text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-400"
             />
             <button
               type="button"
@@ -205,7 +205,7 @@ export default function NewComplaintPage() {
         </div>
 
         {/* Grievance Submission Form */}
-        <form onSubmit={handleSubmit} className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
+        <form onSubmit={handleSubmit} className="bg-white p-5 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6">
           {/* Title */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center justify-between">
@@ -218,7 +218,7 @@ export default function NewComplaintPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., Major drinking water pipeline leak and pressure loss..."
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
             />
           </div>
 
@@ -231,7 +231,7 @@ export default function NewComplaintPage() {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ComplaintCategory)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
               >
                 {categories.map((c) => (
                   <option key={c} value={c}>
@@ -248,7 +248,7 @@ export default function NewComplaintPage() {
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as ComplaintPriority)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
               >
                 <option value="low">Low (Standard civic query / 48h SLA)</option>
                 <option value="medium">Medium (Routine maintenance / 36h SLA)</option>
@@ -262,7 +262,7 @@ export default function NewComplaintPage() {
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center justify-between">
               <span>Detailed Description *</span>
-              <span className="text-[11px] text-slate-400 font-normal">Mention duration & impact</span>
+              <span className="text-[11px] text-slate-400 font-normal">Mention duration &amp; impact</span>
             </label>
             <textarea
               required
@@ -270,7 +270,7 @@ export default function NewComplaintPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Provide specific details regarding the problem, how many days it has persisted, and affected residents..."
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
             />
           </div>
 
@@ -287,7 +287,7 @@ export default function NewComplaintPage() {
                 <select
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs text-slate-900"
+                  className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-white text-sm sm:text-xs text-slate-900"
                 >
                   {districtsList.map((d) => (
                     <option key={d} value={d}>
@@ -305,7 +305,7 @@ export default function NewComplaintPage() {
                   value={mandal}
                   onChange={(e) => setMandal(e.target.value)}
                   placeholder="e.g. Serilingampally, Khairatabad"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-900"
+                  className="w-full px-3 py-2.5 rounded-lg border border-slate-200 text-sm sm:text-xs text-slate-900"
                 />
               </div>
 
@@ -317,20 +317,20 @@ export default function NewComplaintPage() {
                   value={locality}
                   onChange={(e) => setLocality(e.target.value)}
                   placeholder="e.g. Janapriya Nagar, Street 4"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-900"
+                  className="w-full px-3 py-2.5 rounded-lg border border-slate-200 text-sm sm:text-xs text-slate-900"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div className="sm:col-span-3 space-y-1">
-                <label className="text-[11px] font-semibold text-slate-700">Specific Street Address & Landmark</label>
+                <label className="text-[11px] font-semibold text-slate-700">Specific Street Address &amp; Landmark</label>
                 <input
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="House No., Opposite Water Tank, Near Community Hall"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-900"
+                  className="w-full px-3 py-2.5 rounded-lg border border-slate-200 text-sm sm:text-xs text-slate-900"
                 />
               </div>
 
@@ -338,10 +338,11 @@ export default function NewComplaintPage() {
                 <label className="text-[11px] font-semibold text-slate-700">Pincode</label>
                 <input
                   type="text"
+                  inputMode="numeric"
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value)}
                   placeholder="500049"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-900"
+                  className="w-full px-3 py-2.5 rounded-lg border border-slate-200 text-sm sm:text-xs text-slate-900"
                 />
               </div>
             </div>

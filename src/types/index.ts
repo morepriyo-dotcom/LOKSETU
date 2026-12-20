@@ -1,9 +1,8 @@
-export type UserRole = 
-  | 'citizen' 
-  | 'officer' 
-  | 'supervisor' 
-  | 'collector' 
-  | 'state_admin' 
+export type UserRole =
+  | 'citizen'
+  | 'officer'
+  | 'collector'
+  | 'state_admin'
   | 'platform_admin';
 
 export interface UserProfile {
@@ -12,6 +11,7 @@ export interface UserProfile {
   email: string;
   phone: string;
   role: UserRole;
+  canSupervise?: boolean;
   district: string;
   mandal?: string;
   departmentId?: string;
@@ -20,6 +20,15 @@ export interface UserProfile {
   avatar?: string;
   badge?: string;
   createdAt: string;
+}
+
+export interface AuthSession {
+  userId: string;
+  role: UserRole;
+  identifier: string;
+  method: 'email' | 'phone';
+  authMode: 'password' | 'otp';
+  loggedInAt: string;
 }
 
 export type ComplaintCategory =

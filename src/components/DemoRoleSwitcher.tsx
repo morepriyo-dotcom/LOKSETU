@@ -5,7 +5,6 @@ import { useApp } from '@/context/AppContext';
 import { UserRole } from '@/types';
 import {
   User,
-  Shield,
   Building2,
   Landmark,
   Compass,
@@ -47,20 +46,11 @@ export const DemoRoleSwitcher: React.FC<DemoRoleSwitcherProps> = ({ fullWidth = 
     {
       role: 'officer',
       name: 'Er. Rajesh Kumar',
-      designation: 'Executive Engineer (GHMC)',
+      designation: 'Executive Engineer & Supervision (GHMC)',
       icon: <Building2 className="w-4 h-4 text-emerald-600" />,
       dashboardPath: '/dashboard/officer',
       badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-      badgeText: 'Officer Workbench',
-    },
-    {
-      role: 'supervisor',
-      name: 'Suresh Sharma',
-      designation: 'Superintending Engineer (Zone VI)',
-      icon: <Shield className="w-4 h-4 text-amber-600" />,
-      dashboardPath: '/dashboard/supervisor',
-      badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
-      badgeText: 'Supervisor Queue',
+      badgeText: 'Officer & Supervisor',
     },
     {
       role: 'collector',
