@@ -137,12 +137,12 @@ export default function HomePage() {
       {/* =========================================================================
           1. HERO SECTION: ASYMMETRIC 2-COLUMN WITH MINIMAL CIVIC ACCENTS
       ========================================================================= */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-900 to-teal-950 text-white pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-20 lg:pb-24 border-b border-slate-800">
+      <section className="relative overflow-hidden bg-slate-900 text-white pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-20 lg:pb-24 border-b border-slate-800">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             {/* LEFT COLUMN: HERO NARRATIVE & PRIMARY CTAs */}
             <div className="lg:col-span-7 space-y-5 sm:space-y-7 text-left">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/15 border border-teal-400/30 text-teal-200 text-[11px] sm:text-xs font-semibold tracking-wide">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[11px] sm:text-xs font-semibold tracking-wide">
                 <span className="w-2 h-2 rounded-full bg-teal-400 flex-shrink-0" />
                 <span>Next-Gen GovTech • Digital Public Infrastructure</span>
               </div>
@@ -151,7 +151,7 @@ export default function HomePage() {
                 <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.1]">
                   Connecting Citizens.
                   <br />
-                  <span className="text-teal-300">Empowering Governance.</span>
+                  <span className="text-slate-300">Empowering Governance.</span>
                 </h1>
                 <p className="text-sm sm:text-lg text-slate-300 max-w-2xl font-normal leading-relaxed">
                   LOKSETU bridges the gap between public grievances and government departments. File complaints with AI assistance, track SLA countdowns in real time, and access verified government services directly.
@@ -162,7 +162,7 @@ export default function HomePage() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                 <Link
                   href="/complaints/new"
-                  className="px-6 py-3.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-sm shadow-sm transition-colors flex items-center justify-center gap-2"
+                  className="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-extrabold text-sm shadow-sm transition-colors flex items-center justify-center gap-2"
                 >
                   <span>File a Public Grievance</span>
                   <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -693,9 +693,9 @@ export default function HomePage() {
       ========================================================================= */}
       <section className="py-12 sm:py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="p-6 sm:p-12 rounded-3xl bg-gradient-to-r from-slate-900 to-teal-950 text-white border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 shadow-sm">
+          <div className="p-6 sm:p-12 rounded-3xl bg-slate-900 text-white border border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8 shadow-sm">
             <div className="space-y-3 text-center md:text-left">
-              <span className="text-xs font-semibold text-teal-300 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
                 Support &amp; Verification Desk
               </span>
               <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
@@ -709,7 +709,7 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full md:w-auto">
               <Link
                 href="/complaints/new"
-                className="px-6 py-3.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2"
+                className="px-6 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2"
               >
                 <span>File a Grievance Now</span>
                 <ArrowRight className="w-4 h-4" />
@@ -718,7 +718,7 @@ export default function HomePage() {
                 href="/login"
                 className="px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs sm:text-sm border border-slate-700 transition-colors flex items-center justify-center gap-2"
               >
-                <LogIn className="w-4 h-4 text-teal-300" />
+                <LogIn className="w-4 h-4 text-slate-300" />
                 <span>Sign In to Dashboard</span>
               </Link>
             </div>
