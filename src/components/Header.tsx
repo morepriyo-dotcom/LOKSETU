@@ -189,9 +189,10 @@ export const Header: React.FC = () => {
                             <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">{n.message}</p>
                             <div className="flex items-center justify-between mt-1 text-[10px] text-slate-400">
                               <span>
-                                {new Date(n.createdAt).toLocaleTimeString([], {
+                                {new Date(n.createdAt).toLocaleTimeString('en-IN', {
                                   hour: '2-digit',
                                   minute: '2-digit',
+                                  timeZone: 'Asia/Kolkata',
                                 })}
                               </span>
                               {n.link && <span className="text-teal-600 font-semibold">View details</span>}

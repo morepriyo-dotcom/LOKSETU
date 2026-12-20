@@ -454,7 +454,13 @@ export const ServiceAssistantModal: React.FC<ServiceAssistantModalProps> = ({
                           <p className="text-[11px] text-slate-500 truncate">{app.notes}</p>
                         )}
                         <p className="text-[10px] text-slate-400 mt-0.5">
-                          Saved {new Date(app.savedAt).toLocaleDateString()}
+                          Saved{' '}
+                          {new Date(app.savedAt).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                            timeZone: 'Asia/Kolkata',
+                          })}
                         </p>
                       </div>
                       <button

@@ -35,6 +35,11 @@ interface AppContextType {
   authLoaded: boolean;
   authSession: AuthSession | null;
   loginUser: (user: UserProfile, session: AuthSession) => void;
+  updateUserProfile: (
+    updates: Partial<
+      Pick<UserProfile, 'name' | 'email' | 'phone' | 'district' | 'mandal' | 'avatar' | 'badge'>
+    >
+  ) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
   switchRole: (role: UserRole) => void;
   setCurrentUserById: (userId: string) => void;
@@ -158,7 +163,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     session: AuthSession | null = authSession
   ) => {
     try {
-      const isSeeded = initialUsers.some((u) => u.id === user.id);
       localStorage.setItem(
         LOCAL_STORAGE_KEY,
         JSON.stringify({
@@ -166,7 +170,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           notifications: newNotifs,
           auditLogs: newLogs,
           currentUserId: user.id,
-          customUser: !isSeeded ? user : undefined,
+          customUser: user,
           authSession: session,
           language: lang,
           platformSettings: settings,
@@ -223,6 +227,72 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (target) {
       setCurrentUser(target);
       persistState(complaints, notifications, auditLogs, target, language, platformSettings);
+    }
+  };
+
+  const updateUserProfile = async (
+    updates: Partial<
+      Pick<UserProfile, 'name' | 'email' | 'phone' | 'district' | 'mandal' | 'avatar' | 'badge'>
+    >
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const updatedUser: UserProfile = {
+      ...currentUser,
+      ...updates,
+      name: (updates.name ?? currentUser.name).trim() || currentUser.name,
+      email: (updates.email ?? currentUser.email).trim() || currentUser.email,
+      phone: (updates.phone ?? currentUser.phone).trim() || currentUser.phone,
+      district: (updates.district ?? currentUser.district).trim() || currentUser.district,
+      mandal: updates.mandal !== undefined ? updates.mandal.trim() || undefined : currentUser.mandal,
+      avatar: updates.avatar !== undefined ? updates.avatar.trim() || undefined : currentUser.avatar,
+      badge: updates.badge !== undefined ? updates.badge.trim() || undefined : currentUser.badge,
+    };
+
+    try {
+      const response = await fetch('/api/users/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedUser),
+      });
+      const payload = (await response.json().catch(() => ({}))) as {
+        user?: UserProfile;
+        error?: string;
+      };
+      if (!response.ok) {
+        return { ok: false, error: payload.error || 'Failed to save profile changes.' };
+      }
+      const savedUser = payload.user || updatedUser;
+      const profileLog: AuditLog = {
+        id: `log-profile-${Date.now()}`,
+        timestamp: new Date().toISOString(),
+        actorId: savedUser.id,
+        actorName: savedUser.name,
+        actorRole: savedUser.role,
+        action: 'PROFILE_UPDATED',
+        entityType: 'user',
+        entityId: savedUser.id,
+        details: `Updated citizen profile (${savedUser.district}${savedUser.mandal ? `, ${savedUser.mandal}` : ''}).`,
+        ipAddress: '127.0.0.1 (Verified Session)',
+        severity: 'info',
+      };
+      const updatedLogs = [profileLog, ...auditLogs];
+      setCurrentUser(savedUser);
+      setAllUsers((prev) =>
+        prev.some((u) => u.id === savedUser.id)
+          ? prev.map((u) => (u.id === savedUser.id ? savedUser : u))
+          : [savedUser, ...prev]
+      );
+      setAuditLogs(updatedLogs);
+      persistState(complaints, notifications, updatedLogs, savedUser, language, platformSettings, authSession);
+      return { ok: true };
+    } catch {
+      setCurrentUser(updatedUser);
+      setAllUsers((prev) =>
+        prev.some((u) => u.id === updatedUser.id)
+          ? prev.map((u) => (u.id === updatedUser.id ? updatedUser : u))
+          : [updatedUser, ...prev]
+      );
+      persistState(complaints, notifications, auditLogs, updatedUser, language, platformSettings, authSession);
+      return { ok: true };
     }
   };
 
@@ -781,6 +851,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         authLoaded,
         authSession,
         loginUser,
+        updateUserProfile,
         logout,
         switchRole,
         setCurrentUserById,

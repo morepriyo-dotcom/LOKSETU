@@ -1,13 +1,92 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
 import { DashboardAuthGuard } from '@/components/DashboardAuthGuard';
-import { PlusCircle, Sparkles, ChevronRight } from 'lucide-react';
+import {
+  PlusCircle,
+  Sparkles,
+  ChevronRight,
+  UserCog,
+  Save,
+  X,
+  CheckCircle2,
+  Camera,
+  Trash2,
+} from 'lucide-react';
 
 export default function CitizenDashboard() {
-  const { currentUser, complaints } = useApp();
+  const { currentUser, complaints, districts, updateUserProfile } = useApp();
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileMessage, setProfileMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [formState, setFormState] = useState({
+    name: currentUser.name,
+    email: currentUser.email,
+    phone: currentUser.phone,
+    district: currentUser.district,
+    mandal: currentUser.mandal || '',
+    badge: currentUser.badge || '',
+    avatar: currentUser.avatar || '',
+  });
+
+  useEffect(() => {
+    if (!isEditingProfile) {
+      setFormState({
+        name: currentUser.name,
+        email: currentUser.email,
+        phone: currentUser.phone,
+        district: currentUser.district,
+        mandal: currentUser.mandal || '',
+        badge: currentUser.badge || '',
+        avatar: currentUser.avatar || '',
+      });
+    }
+  }, [currentUser, isEditingProfile]);
+
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 500 * 1024) {
+      setProfileMessage({ type: 'error', text: 'Profile photo must be under 500 KB.' });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setFormState((prev) => ({ ...prev, avatar: reader.result as string }));
+        setProfileMessage(null);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formState.name.trim()) {
+      setProfileMessage({ type: 'error', text: 'Full name cannot be empty.' });
+      return;
+    }
+    setSavingProfile(true);
+    setProfileMessage(null);
+    const result = await updateUserProfile({
+      name: formState.name,
+      email: formState.email,
+      phone: formState.phone,
+      district: formState.district,
+      mandal: formState.mandal,
+      badge: formState.badge,
+      avatar: formState.avatar,
+    });
+    setSavingProfile(false);
+    if (!result.ok) {
+      setProfileMessage({ type: 'error', text: result.error || 'Could not update profile.' });
+      return;
+    }
+    setIsEditingProfile(false);
+    setProfileMessage({ type: 'success', text: 'Profile updated successfully.' });
+  };
 
   const myComplaints = complaints.filter(
     (c) => c.citizenId === currentUser.id || currentUser.role === 'citizen'
@@ -23,25 +102,45 @@ export default function CitizenDashboard() {
           {/* Welcome Header */}
           <div className="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 sm:gap-4 min-w-0 w-full md:w-auto">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 font-bold flex items-center justify-center text-lg flex-shrink-0">
-                {currentUser.name[0]}
-              </div>
+              {currentUser.avatar ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={currentUser.avatar}
+                  alt={currentUser.name}
+                  className="w-12 h-12 rounded-xl object-cover border border-teal-200 flex-shrink-0"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 font-bold flex items-center justify-center text-lg flex-shrink-0">
+                  {currentUser.name[0]}
+                </div>
+              )}
               <div className="space-y-1 min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight truncate">
                     Welcome, {currentUser.name}
                   </h1>
                   <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
-                    Citizen Portal
+                    {currentUser.badge || 'Citizen Portal'}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 truncate">
-                  {currentUser.phone} • {currentUser.district}, {currentUser.mandal || 'Telangana'}
+                  {currentUser.phone} • {currentUser.email} • {currentUser.district}, {currentUser.mandal || 'Telangana'}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileMessage(null);
+                  setIsEditingProfile((prev) => !prev);
+                }}
+                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-bold text-xs transition-colors flex items-center justify-center gap-2"
+              >
+                <UserCog className="w-4 h-4 text-slate-700" />
+                {isEditingProfile ? 'Close Profile' : 'Edit Profile'}
+              </button>
               <Link
                 href="/complaints/new"
                 className="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-xs"
@@ -57,6 +156,231 @@ export default function CitizenDashboard() {
                 AI Assistant
               </Link>
             </div>
+          </div>
+
+          {/* Citizen Profile Card */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">Citizen Profile</h2>
+                <p className="text-xs text-slate-500">
+                  View and update your name, contact details, location, badge, or profile photo
+                </p>
+              </div>
+              {!isEditingProfile && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileMessage(null);
+                    setIsEditingProfile(true);
+                  }}
+                  className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors flex items-center gap-1.5"
+                >
+                  <UserCog className="w-3.5 h-3.5" />
+                  Edit Details
+                </button>
+              )}
+            </div>
+
+            {profileMessage && (
+              <div
+                className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2 border ${
+                  profileMessage.type === 'success'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-rose-50 text-rose-800 border-rose-200'
+                }`}
+              >
+                <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                <span>{profileMessage.text}</span>
+              </div>
+            )}
+
+            {isEditingProfile ? (
+              <form onSubmit={handleSaveProfile} className="space-y-4">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  {formState.avatar ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={formState.avatar}
+                      alt={formState.name || 'Profile'}
+                      className="w-16 h-16 rounded-xl object-cover border border-slate-300 flex-shrink-0"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 font-bold flex items-center justify-center text-xl flex-shrink-0">
+                      {(formState.name || 'C')[0]}
+                    </div>
+                  )}
+                  <div className="flex-1 space-y-2 w-full">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="cursor-pointer px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 inline-flex items-center gap-1.5">
+                        <Camera className="w-3.5 h-3.5" />
+                        Upload Photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleAvatarUpload}
+                          className="hidden"
+                        />
+                      </label>
+                      {formState.avatar && (
+                        <button
+                          type="button"
+                          onClick={() => setFormState((prev) => ({ ...prev, avatar: '' }))}
+                          className="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700 inline-flex items-center gap-1.5"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Remove Photo
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="url"
+                      value={formState.avatar}
+                      onChange={(e) => setFormState((prev) => ({ ...prev, avatar: e.target.value }))}
+                      placeholder="Or paste image URL (optional)"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <label className="space-y-1 block">
+                    <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wide">
+                      Full Name
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      value={formState.name}
+                      onChange={(e) => setFormState((prev) => ({ ...prev, name: e.target.value }))}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </label>
+
+                  <label className="space-y-1 block">
+                    <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wide">
+                      Email Address
+                    </span>
+                    <input
+                      type="email"
+                      required
+                      value={formState.email}
+                      onChange={(e) => setFormState((prev) => ({ ...prev, email: e.target.value }))}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </label>
+
+                  <label className="space-y-1 block">
+                    <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wide">
+                      Mobile Number
+                    </span>
+                    <input
+                      type="tel"
+                      required
+                      value={formState.phone}
+                      onChange={(e) => setFormState((prev) => ({ ...prev, phone: e.target.value }))}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </label>
+
+                  <label className="space-y-1 block">
+                    <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wide">
+                      District
+                    </span>
+                    <select
+                      value={formState.district}
+                      onChange={(e) => setFormState((prev) => ({ ...prev, district: e.target.value }))}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    >
+                      {!districts.some((d) => d.name === formState.district) && formState.district && (
+                        <option value={formState.district}>{formState.district}</option>
+                      )}
+                      {districts.map((d) => (
+                        <option key={d.id} value={d.name}>
+                          {d.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="space-y-1 block">
+                    <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wide">
+                      Mandal / Locality
+                    </span>
+                    <input
+                      type="text"
+                      value={formState.mandal}
+                      onChange={(e) => setFormState((prev) => ({ ...prev, mandal: e.target.value }))}
+                      placeholder="e.g., Serilingampally"
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </label>
+
+                  <label className="space-y-1 block">
+                    <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wide">
+                      Profile Label / Badge
+                    </span>
+                    <input
+                      type="text"
+                      value={formState.badge}
+                      onChange={(e) => setFormState((prev) => ({ ...prev, badge: e.target.value }))}
+                      placeholder="e.g., Verified Citizen"
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    />
+                  </label>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEditingProfile(false);
+                      setProfileMessage(null);
+                    }}
+                    className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingProfile}
+                    className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    {savingProfile ? 'Saving...' : 'Save Changes'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase">Full Name</p>
+                  <p className="text-xs font-bold text-slate-900 mt-0.5 truncate">{currentUser.name}</p>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase">Email</p>
+                  <p className="text-xs font-bold text-slate-900 mt-0.5 truncate">{currentUser.email}</p>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase">Mobile</p>
+                  <p className="text-xs font-bold text-slate-900 mt-0.5 truncate">{currentUser.phone}</p>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase">District & Mandal</p>
+                  <p className="text-xs font-bold text-slate-900 mt-0.5 truncate">
+                    {currentUser.district}
+                    {currentUser.mandal ? `, ${currentUser.mandal}` : ''}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <p className="text-[10px] font-bold text-slate-500 uppercase">Profile Badge</p>
+                  <p className="text-xs font-bold text-slate-900 mt-0.5 truncate">
+                    {currentUser.badge || 'Citizen Portal'}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Stats Row */}
@@ -149,7 +473,15 @@ export default function CitizenDashboard() {
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
                         <span>{c.departmentName}</span>
                         <span>{c.locality}</span>
-                        <span>Filed: {new Date(c.submittedAt).toLocaleDateString()}</span>
+                        <span>
+                          Filed:{' '}
+                          {new Date(c.submittedAt).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                            timeZone: 'Asia/Kolkata',
+                          })}
+                        </span>
                       </div>
                     </div>
 

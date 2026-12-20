@@ -19,6 +19,7 @@ const ClerkSessionSync: React.FC = () => {
     if (isAuthenticated && authSession?.userId === user.id) return;
 
     const matchedOfficial =
+      allUsers.find((u) => u.id === user.id) ||
       (primaryEmail && findUserByIdentifier(allUsers, primaryEmail)) ||
       (primaryPhone && findUserByIdentifier(allUsers, primaryPhone)) ||
       null;
