@@ -63,7 +63,6 @@ export const Header: React.FC = () => {
   const navLinks: { href: string; label: string }[] = [
     { href: '/', label: language === 'te' ? 'హోమ్' : 'Home' },
     { href: '/services', label: language === 'te' ? 'ప్రభుత్వ సేవలు' : 'Services Directory' },
-    { href: '/complaints/new', label: language === 'te' ? 'ఫిర్యాదు నమోదు' : 'File Grievance' },
     { href: '/complaints/track', label: language === 'te' ? 'ట్రాకింగ్' : 'Live Tracker' },
     { href: '/assistant', label: language === 'te' ? 'AI సహాయకుడు' : 'AI Assistant' },
   ];

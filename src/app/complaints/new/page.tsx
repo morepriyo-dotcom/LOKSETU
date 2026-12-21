@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
+import { DashboardAuthGuard } from '@/components/DashboardAuthGuard';
 import { ComplaintCategory, ComplaintPriority } from '@/types';
 import { screenComplaintLocally } from '@/lib/gemini';
 import {
@@ -142,7 +143,8 @@ export default function NewComplaintPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-10">
+    <DashboardAuthGuard requiredRole="citizen">
+      <div className="min-h-screen bg-slate-50 py-10">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header */}
         <div className="space-y-2">
@@ -475,5 +477,6 @@ export default function NewComplaintPage() {
         </form>
       </div>
     </div>
+    </DashboardAuthGuard>
   );
 }
