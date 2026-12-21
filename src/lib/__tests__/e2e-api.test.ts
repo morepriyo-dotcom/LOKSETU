@@ -35,6 +35,9 @@ describe('E2E HTTP Security, Auth & API Integration', () => {
       { method: 'POST', path: '/api/complaints', body: { title: 'Test', description: 'Test' } },
       { method: 'POST', path: '/api/service-applications', body: { serviceId: 's1', referenceNumber: '123' } },
       { method: 'PATCH', path: '/api/notifications', body: { markAll: true } },
+      { method: 'GET', path: '/api/role-requests' },
+      { method: 'POST', path: '/api/role-requests', body: { requestedRole: 'officer', employeeId: 'E1' } },
+      { method: 'PATCH', path: '/api/role-requests', body: { id: 'r1', decision: 'approve' } },
     ];
 
     for (const check of checks) {

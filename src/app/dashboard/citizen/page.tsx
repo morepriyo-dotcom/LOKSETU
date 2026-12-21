@@ -14,13 +14,37 @@ import {
   CheckCircle2,
   Camera,
   Trash2,
+  ShieldCheck,
 } from 'lucide-react';
 
+interface RoleRequestItem {
+  id: string;
+  requestedRole: string;
+  employeeId: string;
+  district: string;
+  departmentName?: string | null;
+  designation: string;
+  status: string;
+  reviewNote?: string | null;
+  createdAt: string;
+}
+
 export default function CitizenDashboard() {
-  const { currentUser, complaints, districts, updateUserProfile } = useApp();
+  const { currentUser, complaints, districts, departments, updateUserProfile } = useApp();
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMessage, setProfileMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [roleRequests, setRoleRequests] = useState<RoleRequestItem[]>([]);
+  const [showRoleForm, setShowRoleForm] = useState(false);
+  const [submittingRole, setSubmittingRole] = useState(false);
+  const [roleMessage, setRoleMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [roleForm, setRoleForm] = useState({
+    requestedRole: 'officer',
+    employeeId: '',
+    district: currentUser.district || 'Hyderabad',
+    departmentId: 'dept-ghmc',
+    designation: '',
+  });
   const [formState, setFormState] = useState({
     name: currentUser.name,
     email: currentUser.email,
@@ -87,6 +111,53 @@ export default function CitizenDashboard() {
     setIsEditingProfile(false);
     setProfileMessage({ type: 'success', text: 'Profile updated.' });
   };
+
+  useEffect(() => {
+    fetch('/api/role-requests')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.requests) setRoleRequests(data.requests);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSubmitRoleRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmittingRole(true);
+    setRoleMessage(null);
+    const selectedDept = departments.find((d) => d.id === roleForm.departmentId);
+    try {
+      const res = await fetch('/api/role-requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requestedRole: roleForm.requestedRole,
+          employeeId: roleForm.employeeId,
+          district: roleForm.district,
+          departmentId: roleForm.requestedRole === 'officer' ? roleForm.departmentId : undefined,
+          departmentName: roleForm.requestedRole === 'officer' ? selectedDept?.name : undefined,
+          designation: roleForm.designation,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setRoleMessage({ type: 'error', text: data.error || 'Could not submit request.' });
+      } else {
+        if (data.request) setRoleRequests((prev) => [data.request, ...prev]);
+        setShowRoleForm(false);
+        setRoleMessage({
+          type: 'success',
+          text: 'Verification request submitted for State / Platform Admin review.',
+        });
+      }
+    } catch {
+      setRoleMessage({ type: 'error', text: 'Network error submitting request.' });
+    } finally {
+      setSubmittingRole(false);
+    }
+  };
+
+  const latestRoleRequest = roleRequests[0];
 
   const myComplaints = complaints.filter((c) => c.citizenId === currentUser.id);
 
@@ -563,6 +634,133 @@ export default function CitizenDashboard() {
                     </div>
                   </dl>
                 )}
+
+                {/* Official Role Verification Request (State-Wide Onboarding) */}
+                <div className="pt-4 border-t border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <ShieldCheck className="w-4 h-4 text-slate-700" />
+                      <span className="text-xs font-bold text-slate-900">Official Role Access</span>
+                    </div>
+                    {(!latestRoleRequest || latestRoleRequest.status !== 'pending') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRoleMessage(null);
+                          setShowRoleForm((prev) => !prev);
+                        }}
+                        className="text-xs font-semibold text-teal-800 hover:text-teal-950 underline underline-offset-4 cursor-pointer"
+                      >
+                        {showRoleForm ? 'Close' : 'Request Access'}
+                      </button>
+                    )}
+                  </div>
+
+                  {roleMessage && (
+                    <div
+                      className={`px-3 py-2 rounded-lg text-xs font-medium border ${
+                        roleMessage.type === 'success'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : 'bg-rose-50 text-rose-800 border-rose-200'
+                      }`}
+                    >
+                      {roleMessage.text}
+                    </div>
+                  )}
+
+                  {latestRoleRequest && !showRoleForm && (
+                    <div className="p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-bold uppercase text-slate-800">
+                          {latestRoleRequest.requestedRole.replace('_', ' ')}
+                        </span>
+                        <span
+                          className={`font-mono text-[10px] font-bold uppercase ${
+                            latestRoleRequest.status === 'approved'
+                              ? 'text-emerald-700'
+                              : latestRoleRequest.status === 'rejected'
+                              ? 'text-rose-700'
+                              : 'text-amber-700'
+                          }`}
+                        >
+                          {latestRoleRequest.status}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600">
+                        ID: {latestRoleRequest.employeeId} &middot; {latestRoleRequest.district}
+                      </p>
+                      {latestRoleRequest.reviewNote && (
+                        <p className="text-[11px] text-slate-500">{latestRoleRequest.reviewNote}</p>
+                      )}
+                    </div>
+                  )}
+
+                  {showRoleForm && (
+                    <form onSubmit={handleSubmitRoleRequest} className="space-y-2.5 text-xs">
+                      <select
+                        value={roleForm.requestedRole}
+                        onChange={(e) => setRoleForm((p) => ({ ...p, requestedRole: e.target.value }))}
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                      >
+                        <option value="officer">Field Officer / Supervisor</option>
+                        <option value="collector">District Collector</option>
+                        <option value="state_admin">State Administrator</option>
+                      </select>
+
+                      <input
+                        type="text"
+                        required
+                        value={roleForm.employeeId}
+                        onChange={(e) => setRoleForm((p) => ({ ...p, employeeId: e.target.value }))}
+                        placeholder="Govt Employee ID (e.g. TG-GHMC-4021)"
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                      />
+
+                      <select
+                        value={roleForm.district}
+                        onChange={(e) => setRoleForm((p) => ({ ...p, district: e.target.value }))}
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                      >
+                        {districts.map((d) => (
+                          <option key={d.id} value={d.name}>
+                            {d.name}
+                          </option>
+                        ))}
+                      </select>
+
+                      {roleForm.requestedRole === 'officer' && (
+                        <select
+                          value={roleForm.departmentId}
+                          onChange={(e) => setRoleForm((p) => ({ ...p, departmentId: e.target.value }))}
+                          className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                        >
+                          {departments.map((d) => (
+                            <option key={d.id} value={d.id}>
+                              {d.name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
+
+                      <input
+                        type="text"
+                        required
+                        value={roleForm.designation}
+                        onChange={(e) => setRoleForm((p) => ({ ...p, designation: e.target.value }))}
+                        placeholder="Official Designation"
+                        className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900"
+                      />
+
+                      <button
+                        type="submit"
+                        disabled={submittingRole}
+                        className="w-full py-2 rounded-lg bg-slate-900 hover:bg-teal-800 disabled:opacity-60 text-white font-semibold cursor-pointer"
+                      >
+                        {submittingRole ? 'Submitting...' : 'Submit for Admin Verification'}
+                      </button>
+                    </form>
+                  )}
+                </div>
               </div>
             </aside>
           </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { DashboardAuthGuard } from '@/components/DashboardAuthGuard';
 import {
@@ -10,7 +10,22 @@ import {
   Database,
   RotateCcw,
   CheckCircle2,
+  UserCheck,
 } from 'lucide-react';
+
+interface RoleRequestRecord {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  requestedRole: string;
+  employeeId: string;
+  departmentName?: string | null;
+  district: string;
+  designation: string;
+  status: string;
+  createdAt: string;
+}
 
 export default function PlatformDashboard() {
   const {
@@ -26,6 +41,34 @@ export default function PlatformDashboard() {
   const [aiThreshold, setAiThreshold] = useState(platformSettings.aiScreeningThreshold);
   const [autoSlaHours, setAutoSlaHours] = useState(platformSettings.autoEscalationHours);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [roleRequests, setRoleRequests] = useState<RoleRequestRecord[]>([]);
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch('/api/role-requests')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.requests) setRoleRequests(data.requests);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleReviewRoleRequest = async (id: string, decision: 'approve' | 'reject') => {
+    setReviewingId(id);
+    try {
+      const res = await fetch('/api/role-requests', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, decision }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.request) {
+        setRoleRequests((prev) => prev.map((r) => (r.id === id ? data.request : r)));
+      }
+    } finally {
+      setReviewingId(null);
+    }
+  };
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
@@ -231,8 +274,90 @@ export default function PlatformDashboard() {
               </div>
             </div>
 
-            {/* Right 7 Cols: Immutable Security Audit Stream */}
-            <div className="lg:col-span-7">
+            {/* Right 7 Cols: Role Verification Queue + Security Audit Stream */}
+            <div className="lg:col-span-7 divide-y divide-slate-200">
+              {/* Official Role Verification Queue */}
+              <div>
+                <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/50">
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
+                      <UserCheck className="w-4 h-4 text-slate-700" />
+                      Official Role Verification Queue
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Approve or reject statewide officer, collector, and state admin access requests
+                    </p>
+                  </div>
+                  <span className="font-mono text-xs text-slate-500">
+                    {roleRequests.filter((r) => r.status === 'pending').length} PENDING
+                  </span>
+                </div>
+
+                {roleRequests.length === 0 ? (
+                  <p className="px-5 py-5 text-xs text-slate-500">
+                    No official role verification requests submitted yet.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-slate-100">
+                    {roleRequests.map((req) => (
+                      <div
+                        key={req.id}
+                        className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="space-y-0.5 min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-slate-900">{req.name}</span>
+                            <span className="font-mono text-[10px] font-bold uppercase text-teal-800">
+                              {req.requestedRole.replace('_', ' ')}
+                            </span>
+                            <span
+                              className={`font-mono text-[10px] font-bold uppercase ${
+                                req.status === 'approved'
+                                  ? 'text-emerald-700'
+                                  : req.status === 'rejected'
+                                  ? 'text-rose-700'
+                                  : 'text-amber-700'
+                              }`}
+                            >
+                              [{req.status}]
+                            </span>
+                          </div>
+                          <p className="text-slate-600 truncate">
+                            {req.email} &middot; ID: <span className="font-mono">{req.employeeId}</span>
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            {req.designation} &middot; {req.district}
+                            {req.departmentName ? ` (${req.departmentName})` : ''}
+                          </p>
+                        </div>
+
+                        {req.status === 'pending' && (
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            <button
+                              type="button"
+                              disabled={reviewingId === req.id}
+                              onClick={() => handleReviewRoleRequest(req.id, 'approve')}
+                              className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-teal-800 disabled:opacity-50 text-white font-semibold cursor-pointer"
+                            >
+                              Approve
+                            </button>
+                            <button
+                              type="button"
+                              disabled={reviewingId === req.id}
+                              onClick={() => handleReviewRoleRequest(req.id, 'reject')}
+                              className="px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 disabled:opacity-50 text-rose-700 font-semibold cursor-pointer"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
               <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wide flex items-center gap-2">
@@ -320,6 +445,7 @@ export default function PlatformDashboard() {
                     ))}
                   </tbody>
                 </table>
+              </div>
               </div>
             </div>
           </div>

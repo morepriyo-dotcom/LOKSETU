@@ -26,24 +26,50 @@ const ClerkSessionSync: React.FC<{ signingOutRef: React.MutableRefObject<boolean
 
     if (isAuthenticated && authSession?.userId === user.id) return;
 
+    const publicMeta = (user.publicMetadata || {}) as {
+      role?: string;
+      district?: string;
+      departmentId?: string;
+      departmentName?: string;
+      designation?: string;
+      canSupervise?: boolean;
+    };
+    const validRoles = ['citizen', 'officer', 'collector', 'state_admin', 'platform_admin'] as const;
+    const metaRole = validRoles.includes(publicMeta.role as (typeof validRoles)[number])
+      ? (publicMeta.role as (typeof validRoles)[number])
+      : undefined;
+
     const matchedOfficial =
       allUsers.find((u) => u.id === user.id) ||
       (primaryEmail && findUserByIdentifier(allUsers, primaryEmail)) ||
       (primaryPhone && findUserByIdentifier(allUsers, primaryPhone)) ||
       null;
 
-    const profile = matchedOfficial || {
-      id: user.id,
-      name: user.fullName || user.firstName || primaryEmail.split('@')[0] || 'Verified Citizen',
-      email: primaryEmail || `${user.id}@citizen.telangana.gov.in`,
-      phone: primaryPhone || '+91 90000 00000',
-      role: 'citizen' as const,
-      district: 'Hyderabad',
-      mandal: 'Serilingampally',
-      avatar: user.imageUrl,
-      badge: 'Clerk Verified',
-      createdAt: new Date().toISOString(),
-    };
+    const profile = matchedOfficial
+      ? {
+          ...matchedOfficial,
+          ...(metaRole ? { role: metaRole } : {}),
+          ...(publicMeta.district ? { district: publicMeta.district } : {}),
+          ...(publicMeta.departmentId ? { departmentId: publicMeta.departmentId } : {}),
+          ...(publicMeta.departmentName ? { departmentName: publicMeta.departmentName } : {}),
+          ...(publicMeta.designation ? { designation: publicMeta.designation } : {}),
+        }
+      : {
+          id: user.id,
+          name: user.fullName || user.firstName || primaryEmail.split('@')[0] || 'Verified Citizen',
+          email: primaryEmail || `${user.id}@citizen.telangana.gov.in`,
+          phone: primaryPhone || '+91 90000 00000',
+          role: metaRole || ('citizen' as const),
+          canSupervise: Boolean(publicMeta.canSupervise),
+          district: publicMeta.district || 'Hyderabad',
+          mandal: 'Serilingampally',
+          departmentId: publicMeta.departmentId,
+          departmentName: publicMeta.departmentName,
+          designation: publicMeta.designation,
+          avatar: user.imageUrl,
+          badge: metaRole && metaRole !== 'citizen' ? 'Verified Official' : 'Clerk Verified',
+          createdAt: new Date().toISOString(),
+        };
 
     loginUser(profile, {
       userId: profile.id,

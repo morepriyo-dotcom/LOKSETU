@@ -52,20 +52,38 @@ export async function POST(request: NextRequest) {
         120
       ) || 'Verified Citizen';
 
+    const publicMeta = (clerkUser.publicMetadata || {}) as {
+      role?: string;
+      district?: string;
+      departmentId?: string;
+      departmentName?: string;
+      designation?: string;
+      canSupervise?: boolean;
+    };
+    const validRoles: UserRole[] = ['citizen', 'officer', 'collector', 'state_admin', 'platform_admin'];
+    const metadataRole = validRoles.includes(publicMeta.role as UserRole)
+      ? (publicMeta.role as UserRole)
+      : null;
+
+    let authoritativeRole: UserRole = metadataRole || 'citizen';
+
     let persistedUser: UserProfile = {
       id: userId,
       name: verifiedName,
       email: primaryEmail,
       phone: primaryPhone,
-      role: 'citizen',
-      district: sanitizeSingleLine(body.user?.district, 80) || 'Hyderabad',
+      role: authoritativeRole,
+      canSupervise: Boolean(publicMeta.canSupervise),
+      district:
+        sanitizeSingleLine(publicMeta.district || body.user?.district, 80) || 'Hyderabad',
       mandal: sanitizeSingleLine(body.user?.mandal, 80) || undefined,
+      departmentId: sanitizeSingleLine(publicMeta.departmentId, 64) || undefined,
+      departmentName: sanitizeSingleLine(publicMeta.departmentName, 160) || undefined,
+      designation: sanitizeSingleLine(publicMeta.designation, 160) || undefined,
       avatar: sanitizeAvatarUrl(clerkUser.imageUrl),
-      badge: 'Clerk Verified',
+      badge: authoritativeRole === 'citizen' ? 'Clerk Verified' : 'Verified Official',
       createdAt: new Date().toISOString(),
     };
-
-    let authoritativeRole: UserRole = 'citizen';
 
     if (isDatabaseConfigured()) {
       await ensureDatabaseSeeded();
@@ -78,11 +96,23 @@ export async function POST(request: NextRequest) {
       });
 
       if (existing) {
-        authoritativeRole = existing.role as UserRole;
+        authoritativeRole = metadataRole || (existing.role as UserRole);
         const updated = await prisma.user.update({
           where: { id: existing.id },
           data: {
             name: existing.name || verifiedName,
+            role: authoritativeRole,
+            canSupervise:
+              publicMeta.canSupervise !== undefined
+                ? Boolean(publicMeta.canSupervise)
+                : existing.canSupervise,
+            district: sanitizeSingleLine(publicMeta.district, 80) || existing.district,
+            departmentId:
+              sanitizeSingleLine(publicMeta.departmentId, 64) || existing.departmentId,
+            departmentName:
+              sanitizeSingleLine(publicMeta.departmentName, 160) || existing.departmentName,
+            designation:
+              sanitizeSingleLine(publicMeta.designation, 160) || existing.designation,
             avatar: existing.avatar ?? sanitizeAvatarUrl(clerkUser.imageUrl) ?? null,
           },
         });
@@ -94,12 +124,15 @@ export async function POST(request: NextRequest) {
             name: verifiedName,
             email: primaryEmail,
             phone: primaryPhone,
-            role: 'citizen',
-            canSupervise: false,
+            role: authoritativeRole,
+            canSupervise: Boolean(publicMeta.canSupervise),
             district: persistedUser.district,
             mandal: persistedUser.mandal ?? null,
+            departmentId: persistedUser.departmentId ?? null,
+            departmentName: persistedUser.departmentName ?? null,
+            designation: persistedUser.designation ?? null,
             avatar: persistedUser.avatar ?? null,
-            badge: 'Clerk Verified',
+            badge: persistedUser.badge ?? 'Clerk Verified',
             createdAt: new Date(),
           },
         });

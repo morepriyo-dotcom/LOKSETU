@@ -128,3 +128,24 @@ model ServiceApplication {
   userId          String   @default("guest")
   savedAt         DateTime @default(now())
 }
+
+model RoleRequest {
+  id             String    @id
+  userId         String
+  name           String
+  email          String
+  requestedRole  String
+  employeeId     String
+  departmentId   String?
+  departmentName String?
+  district       String
+  designation    String
+  status         String    @default("pending")
+  reviewNote     String?
+  reviewedBy     String?
+  reviewedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([userId])
+  @@index([status])
+}
