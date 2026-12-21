@@ -2,7 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { getPrisma, isDatabaseConfigured } from '@/lib/prisma';
 import { ensureDatabaseSeeded, mapDbComplaint } from '@/lib/dbSeed';
-import { getAuthenticatedActor, requireAuthenticatedActor } from '@/lib/serverAuth';
+import {
+  getAuthenticatedActor,
+  isOfficialRole,
+  redactComplaintForActor,
+  requireAuthenticatedActor,
+  resolveAuthoritativeActorName,
+} from '@/lib/serverAuth';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
 import { sanitizeMultiline } from '@/lib/sanitize';
 import type { ActionHistoryEntry, CitizenFeedback, ComplaintStatus, UserRole } from '@/types';
@@ -72,10 +78,7 @@ export async function GET(
       return NextResponse.json({ error: 'Complaint not found' }, { status: 404 });
     }
 
-    const mapped = mapDbComplaint(row);
-    const safeComplaint = actor
-      ? mapped
-      : { ...mapped, citizenPhone: '', citizenEmail: undefined };
+    const safeComplaint = redactComplaintForActor(mapDbComplaint(row), actor);
 
     return NextResponse.json({ configured: true, complaint: safeComplaint });
   } catch (error) {
@@ -110,7 +113,6 @@ export async function PATCH(
 
     const body = (await request.json()) as PatchPayload;
     const { actor } = authResult;
-    const officialRoles: UserRole[] = ['officer', 'collector', 'state_admin', 'platform_admin'];
 
     if (body.action === 'reopen' || body.action === 'feedback') {
       if (existing.citizenId !== actor.userId && actor.role !== 'platform_admin') {
@@ -119,8 +121,11 @@ export async function PATCH(
       if (body.action === 'reopen') {
         body.reason = sanitizeMultiline(body.reason, 1000);
       }
+      if (body.action === 'feedback' && body.feedback?.comment) {
+        body.feedback.comment = sanitizeMultiline(body.feedback.comment, 1000);
+      }
     } else if (body.action === 'status' || body.action === 'assign' || body.action === 'escalate') {
-      if (!officialRoles.includes(actor.role)) {
+      if (!isOfficialRole(actor.role)) {
         return NextResponse.json({ error: 'Forbidden: official role required.' }, { status: 403 });
       }
       if (body.action === 'status' && body.note) {
@@ -133,6 +138,10 @@ export async function PATCH(
       return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
     }
 
+    const authoritativeActorName = await resolveAuthoritativeActorName(actor);
+    const authoritativeActorId = actor.userId;
+    const authoritativeActorRole = actor.role;
+
     const now = new Date();
     const history = (existing.actionHistory as unknown as ActionHistoryEntry[]) || [];
 
@@ -141,9 +150,9 @@ export async function PATCH(
         const entry: ActionHistoryEntry = {
           id: `act-${Date.now()}`,
           timestamp: now.toISOString(),
-          actorId: body.actorId,
-          actorName: body.actorName,
-          actorRole: body.actorRole,
+          actorId: authoritativeActorId,
+          actorName: authoritativeActorName,
+          actorRole: authoritativeActorRole,
           action: `Status Changed to ${body.newStatus.toUpperCase()}`,
           note: body.note,
           isInternal: body.isInternal,
@@ -165,7 +174,7 @@ export async function PATCH(
               body.newStatus === 'resolved'
                 ? ({
                     summary: body.note || 'Issue resolved and verified on site.',
-                    resolvedBy: body.actorName,
+                    resolvedBy: authoritativeActorName,
                     completedAt: now.toISOString(),
                     evidenceUrls: body.evidenceUrls || [],
                   } as unknown as Prisma.InputJsonValue)
@@ -177,9 +186,9 @@ export async function PATCH(
           data: {
             id: `log-${Date.now()}`,
             timestamp: now,
-            actorId: body.actorId,
-            actorName: body.actorName,
-            actorRole: body.actorRole,
+            actorId: authoritativeActorId,
+            actorName: authoritativeActorName,
+            actorRole: authoritativeActorRole,
             action: 'STATUS_UPDATED',
             entityId: id,
             details: `Changed status of ${id} to ${body.newStatus}`,
@@ -210,9 +219,9 @@ export async function PATCH(
         const entry: ActionHistoryEntry = {
           id: `act-${Date.now()}`,
           timestamp: now.toISOString(),
-          actorId: body.actorId,
-          actorName: body.actorName,
-          actorRole: body.actorRole,
+          actorId: authoritativeActorId,
+          actorName: authoritativeActorName,
+          actorRole: authoritativeActorRole,
           action: 'Officer Reassigned',
           note: `Reassigned to ${body.officerName}`,
         };
@@ -233,7 +242,7 @@ export async function PATCH(
             recipientId: body.officerId,
             recipientRole: 'officer',
             title: `Assigned Case ${id}`,
-            message: `${body.actorName} reassigned ${id} to your workbench.`,
+            message: `${authoritativeActorName} reassigned ${id} to your workbench.`,
             type: 'info',
             read: false,
             createdAt: now,
@@ -248,9 +257,9 @@ export async function PATCH(
         const entry: ActionHistoryEntry = {
           id: `act-${Date.now()}`,
           timestamp: now.toISOString(),
-          actorId: body.actorId,
-          actorName: body.actorName,
-          actorRole: body.actorRole,
+          actorId: authoritativeActorId,
+          actorName: authoritativeActorName,
+          actorRole: authoritativeActorRole,
           action: `Escalated to Level ${body.level}`,
           note: body.reason,
         };
@@ -267,9 +276,9 @@ export async function PATCH(
           data: {
             id: `log-${Date.now()}`,
             timestamp: now,
-            actorId: body.actorId,
-            actorName: body.actorName,
-            actorRole: body.actorRole,
+            actorId: authoritativeActorId,
+            actorName: authoritativeActorName,
+            actorRole: authoritativeActorRole,
             action: 'ESCALATION_TRIGGERED',
             entityId: id,
             details: `Escalated ${id} to Level ${body.level}: ${body.reason}`,
@@ -284,9 +293,9 @@ export async function PATCH(
         const entry: ActionHistoryEntry = {
           id: `act-${Date.now()}`,
           timestamp: now.toISOString(),
-          actorId: body.actorId,
-          actorName: body.actorName,
-          actorRole: body.actorRole,
+          actorId: authoritativeActorId,
+          actorName: authoritativeActorName,
+          actorRole: authoritativeActorRole,
           action: 'Citizen Disputed & Reopened',
           note: body.reason,
         };
@@ -306,9 +315,9 @@ export async function PATCH(
           data: {
             id: `log-${Date.now()}`,
             timestamp: now,
-            actorId: body.actorId,
-            actorName: body.actorName,
-            actorRole: body.actorRole,
+            actorId: authoritativeActorId,
+            actorName: authoritativeActorName,
+            actorRole: authoritativeActorRole,
             action: 'COMPLAINT_REOPENED',
             entityId: id,
             details: `Citizen reopened ${id}: ${body.reason}`,
@@ -323,9 +332,9 @@ export async function PATCH(
       const entry: ActionHistoryEntry = {
         id: `act-${Date.now()}`,
         timestamp: now.toISOString(),
-        actorId: body.actorId,
-        actorName: body.actorName,
-        actorRole: body.actorRole,
+        actorId: authoritativeActorId,
+        actorName: authoritativeActorName,
+        actorRole: authoritativeActorRole,
         action: 'Citizen Feedback & Closure',
         note: `Rated ${body.feedback.rating}/5: "${body.feedback.comment}"`,
       };

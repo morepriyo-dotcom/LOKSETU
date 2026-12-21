@@ -1,13 +1,67 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server';
+import { auth, currentUser } from '@clerk/nextjs/server';
 import { getServerSession } from '@/lib/session';
 import { getPrisma, isDatabaseConfigured } from '@/lib/prisma';
-import type { UserRole } from '@/types';
+import type { Complaint, UserRole } from '@/types';
 
 export interface AuthenticatedActor {
   userId: string;
   role: UserRole;
   source: 'session' | 'clerk';
+}
+
+const OFFICIAL_ROLES: UserRole[] = ['officer', 'collector', 'state_admin', 'platform_admin'];
+
+export function isOfficialRole(role: UserRole): boolean {
+  return OFFICIAL_ROLES.includes(role);
+}
+
+export function redactComplaintForActor(
+  complaint: Complaint,
+  actor: AuthenticatedActor | null
+): Complaint {
+  if (actor && (isOfficialRole(actor.role) || complaint.citizenId === actor.userId)) {
+    return complaint;
+  }
+
+  return {
+    ...complaint,
+    citizenId: '',
+    citizenName: 'Verified Citizen',
+    citizenPhone: '',
+    citizenEmail: undefined,
+    address: '',
+    coordinates: undefined,
+    attachments: [],
+    actionHistory: (complaint.actionHistory || []).filter((entry) => !entry.isInternal),
+  };
+}
+
+export async function resolveAuthoritativeActorName(actor: AuthenticatedActor): Promise<string> {
+  if (isDatabaseConfigured()) {
+    try {
+      const prisma = getPrisma();
+      const dbUser = await prisma.user.findUnique({
+        where: { id: actor.userId },
+        select: { name: true },
+      });
+      if (dbUser?.name) return dbUser.name;
+    } catch {
+      // Fallback below
+    }
+  }
+
+  if (actor.source === 'clerk' && process.env.CLERK_SECRET_KEY) {
+    try {
+      const clerkUser = await currentUser();
+      const fullName = clerkUser?.fullName || clerkUser?.firstName;
+      if (fullName) return fullName;
+    } catch {
+      // Fallback below
+    }
+  }
+
+  return isOfficialRole(actor.role) ? 'Authorized Official' : 'Verified Citizen';
 }
 
 export async function getAuthenticatedActor(): Promise<AuthenticatedActor | null> {

@@ -1,10 +1,15 @@
+import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { getPrisma, isDatabaseConfigured } from '@/lib/prisma';
 import { ensureDatabaseSeeded, mapDbComplaint } from '@/lib/dbSeed';
 import { screenComplaintLocally } from '@/lib/gemini';
 import { initialDepartments, initialUsers } from '@/data/mockData';
-import { getAuthenticatedActor, requireAuthenticatedActor } from '@/lib/serverAuth';
+import {
+  getAuthenticatedActor,
+  redactComplaintForActor,
+  requireAuthenticatedActor,
+} from '@/lib/serverAuth';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
 import {
   sanitizeEmail,
@@ -27,17 +32,7 @@ export async function GET() {
       prisma.complaint.findMany({ orderBy: { submittedAt: 'desc' } }),
       getAuthenticatedActor(),
     ]);
-    const complaints = rows.map((row) => {
-      const mapped = mapDbComplaint(row);
-      if (!actor) {
-        return {
-          ...mapped,
-          citizenPhone: '',
-          citizenEmail: undefined,
-        };
-      }
-      return mapped;
-    });
+    const complaints = rows.map((row) => redactComplaintForActor(mapDbComplaint(row), actor));
     return NextResponse.json({
       configured: true,
       complaints,
@@ -83,7 +78,6 @@ export async function POST(request: NextRequest) {
     const deptId = sanitizeSingleLine(body.departmentId, 64) || aiAssessment.suggestedDepartmentId;
     const deptObj = initialDepartments.find((d) => d.id === deptId);
     const assignedOfficer = initialUsers.find((u) => u.role === 'officer' && u.departmentId === deptId);
-    const newId = `LKS-2026-${Math.floor(7856 + Math.random() * 2000)}`;
     const actorUserId = authResult.actor.userId;
     const cleanLocality = sanitizeSingleLine(body.locality, 120) || 'Local Ward';
     const cleanDistrict = sanitizeSingleLine(body.district, 80) || 'Hyderabad';
@@ -114,74 +108,94 @@ export async function POST(request: NextRequest) {
       },
     ];
 
-    const created = await prisma.$transaction(async (tx) => {
-      const complaint = await tx.complaint.create({
-        data: {
-          id: newId,
-          citizenId: actorUserId,
-          citizenName: cleanCitizenName,
-          citizenPhone: cleanPhone,
-          citizenEmail: cleanEmail,
-          title: cleanTitle,
-          description: cleanDescription,
-          category: body.category || aiAssessment.suggestedCategory,
-          departmentId: deptId,
-          departmentName: deptObj?.name || sanitizeSingleLine(body.departmentName, 160) || aiAssessment.suggestedDepartment,
-          district: cleanDistrict,
-          mandal: cleanMandal,
-          locality: cleanLocality,
-          address: cleanAddress,
-          pincode: cleanPincode,
-          coordinates: (body.coordinates as Prisma.InputJsonValue) ?? undefined,
-          attachments: (body.attachments || []) as unknown as Prisma.InputJsonValue,
-          priority: body.priority || aiAssessment.suggestedPriority,
-          status: 'assigned',
-          assignedOfficerId: assignedOfficer?.id ?? null,
-          assignedOfficerName: assignedOfficer?.name ?? 'Pending Officer Allocation',
-          assignedOfficerDesignation: assignedOfficer?.designation ?? null,
-          slaHours,
-          slaDeadline,
-          submittedAt: now,
-          isOverdue: false,
-          escalationLevel: 0,
-          aiAssessment: aiAssessment as unknown as Prisma.InputJsonValue,
-          actionHistory: actionHistory as unknown as Prisma.InputJsonValue,
-          reopenCount: 0,
-        },
-      });
+    let created = null;
+    let finalId = '';
 
-      await tx.auditLog.create({
-        data: {
-          id: `log-${Date.now()}`,
-          timestamp: now,
-          actorId: actorUserId,
-          actorName: cleanCitizenName,
-          actorRole: authResult.actor.role,
-          action: 'COMPLAINT_CREATED',
-          entityId: newId,
-          details: `Submitted ${newId} to ${deptObj?.code || deptId} with AI confidence ${aiAssessment.confidenceScore}%`,
-          severity: 'info',
-        },
-      });
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const candidateId = `LKS-2026-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+      try {
+        created = await prisma.$transaction(async (tx) => {
+          const complaint = await tx.complaint.create({
+            data: {
+              id: candidateId,
+              citizenId: actorUserId,
+              citizenName: cleanCitizenName,
+              citizenPhone: cleanPhone,
+              citizenEmail: cleanEmail,
+              title: cleanTitle,
+              description: cleanDescription,
+              category: body.category || aiAssessment.suggestedCategory,
+              departmentId: deptId,
+              departmentName: deptObj?.name || sanitizeSingleLine(body.departmentName, 160) || aiAssessment.suggestedDepartment,
+              district: cleanDistrict,
+              mandal: cleanMandal,
+              locality: cleanLocality,
+              address: cleanAddress,
+              pincode: cleanPincode,
+              coordinates: (body.coordinates as Prisma.InputJsonValue) ?? undefined,
+              attachments: (body.attachments || []) as unknown as Prisma.InputJsonValue,
+              priority: body.priority || aiAssessment.suggestedPriority,
+              status: 'assigned',
+              assignedOfficerId: assignedOfficer?.id ?? null,
+              assignedOfficerName: assignedOfficer?.name ?? 'Pending Officer Allocation',
+              assignedOfficerDesignation: assignedOfficer?.designation ?? null,
+              slaHours,
+              slaDeadline,
+              submittedAt: now,
+              isOverdue: false,
+              escalationLevel: 0,
+              aiAssessment: aiAssessment as unknown as Prisma.InputJsonValue,
+              actionHistory: actionHistory as unknown as Prisma.InputJsonValue,
+              reopenCount: 0,
+            },
+          });
 
-      if (assignedOfficer) {
-        await tx.notification.create({
-          data: {
-            id: `notif-${Date.now()}`,
-            recipientId: assignedOfficer.id,
-            recipientRole: 'officer',
-            title: `New Case Assigned: ${newId}`,
-            message: `${cleanTitle} in ${cleanLocality}. SLA: ${slaHours}h.`,
-            type: aiAssessment.suggestedPriority === 'critical' ? 'alert' : 'info',
-            read: false,
-            createdAt: now,
-            link: `/complaints/${newId}`,
-          },
+          await tx.auditLog.create({
+            data: {
+              id: `log-${Date.now()}`,
+              timestamp: now,
+              actorId: actorUserId,
+              actorName: cleanCitizenName,
+              actorRole: authResult.actor.role,
+              action: 'COMPLAINT_CREATED',
+              entityId: candidateId,
+              details: `Submitted ${candidateId} to ${deptObj?.code || deptId} with AI confidence ${aiAssessment.confidenceScore}%`,
+              severity: 'info',
+            },
+          });
+
+          if (assignedOfficer) {
+            await tx.notification.create({
+              data: {
+                id: `notif-${Date.now()}`,
+                recipientId: assignedOfficer.id,
+                recipientRole: 'officer',
+                title: `New Case Assigned: ${candidateId}`,
+                message: `${cleanTitle} in ${cleanLocality}. SLA: ${slaHours}h.`,
+                type: aiAssessment.suggestedPriority === 'critical' ? 'alert' : 'info',
+                read: false,
+                createdAt: now,
+                link: `/complaints/${candidateId}`,
+              },
+            });
+          }
+
+          return complaint;
         });
+        finalId = candidateId;
+        break;
+      } catch (err: unknown) {
+        const prismaCode = (err as { code?: string })?.code;
+        if (prismaCode === 'P2002' && attempt < 4) {
+          continue;
+        }
+        throw err;
       }
+    }
 
-      return complaint;
-    });
+    if (!created || !finalId) {
+      return NextResponse.json({ error: 'Failed to allocate unique complaint ID' }, { status: 500 });
+    }
 
     return NextResponse.json({
       configured: true,

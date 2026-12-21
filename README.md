@@ -21,18 +21,17 @@ In contemporary public administration, citizens frequently navigate dozens of di
 
 ---
 
-## 👥 Demo Personas & Interactive Presentation Role Switcher
+## 👥 Authentication & Role-Based Portals
 
-LOKSETU includes an instant **Presentation Role Switcher** in the top navigation bar. Evaluators and presentation panels can switch between any of the six core personas with one click:
+LOKSETU separates citizen and administrative workflows via **Clerk Authentication** and **Role-Based Access Control (RBAC)** backed by PostgreSQL:
 
-| Role | Persona Name | Designation & Jurisdiction | Access Scope |
-| :--- | :--- | :--- | :--- |
-| **Citizen** | **Kavitha Reddy** | Verified Citizen (Hyderabad / Serilingampally) | File grievances, track status, dispute resolutions, submit 1-5 star ratings. |
-| **Field Officer** | **Er. Rajesh Kumar** | Executive Engineer (GHMC / Sanitation & Water) | Dedicated workbench, SLA timers, acknowledge cases, upload photographic resolution proof, internal notes. |
-| **Department Supervisor** | **Suresh Sharma** | Superintending Engineer (Zone VI, GHMC) | Departmental queue monitoring, officer workload distribution, one-click case reassignment, Level 1 escalation. |
-| **District Collector** | **Anuradha Rao, IAS** | Collector & District Magistrate (Hyderabad) | District-wide command center, departmental performance matrix, Level 2 escalation triage, audit summary export. |
-| **State Administrator** | **Dr. P. Venkatesh, IAS** | Principal Secretary (ITE&C and Public Grievances) | Statewide analytics across all 33 districts, recurring systemic infrastructure pattern detector, policy briefing download. |
-| **Platform Administrator** | **LOKSETU Core Systems** | Principal Platform Systems Architect | Least-privilege controls, AI confidence threshold sliders, department SLA parameters, immutable security event audit logs. |
+| Role | Access Scope |
+| :--- | :--- |
+| **Citizen** | File grievances, track own cases, dispute resolutions, edit profile, submit 1–5 star ratings. |
+| **Field Officer / Supervisor** | Dedicated workbench, SLA timers, acknowledge cases, upload photographic resolution proof, reassign or escalate. |
+| **District Collector** | District-wide command center, departmental performance matrix, Level 2 escalation orders, audit summary export. |
+| **State Administrator** | Statewide analytics across 33 districts, recurring infrastructure cluster monitor, policy briefing export. |
+| **Platform Administrator** | Least-privilege controls, AI confidence & SLA thresholds, immutable security event audit logs. |
 
 ---
 
@@ -101,21 +100,25 @@ LOKSETU includes an instant **Presentation Role Switcher** in the top navigation
 npm install
 ```
 
-### Step 2: (Optional) Configure Environment Variables
-Create a `.env.local` file in the root directory:
+### Step 2: Configure Environment Variables
+Copy `.env.example` to `.env` in the root directory and configure:
 ```bash
-# Optional: Google Gemini API Key for real-time generative responses
-GEMINI_API_KEY=your_gemini_api_key_here
+# Required for authentication & protected routes
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_..."
+CLERK_SECRET_KEY="sk_test_..."
 
-# Optional: Firebase Configuration for live Cloud Firestore
-NEXT_PUBLIC_FIREBASE_API_KEY=
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
-NEXT_PUBLIC_FIREBASE_APP_ID=
+# Required for PostgreSQL persistence & server-side auth/OTP APIs
+DATABASE_URL="postgresql://user:password@localhost:5432/loksetu?schema=public"
+AUTH_SECRET="your-32-plus-char-random-secret"
+
+# Optional: Google Gemini API Key for generative AI responses
+GEMINI_API_KEY=""
+
+# Optional: Upstash Redis REST for distributed rate limiting
+UPSTASH_REDIS_REST_URL=""
+UPSTASH_REDIS_REST_TOKEN=""
 ```
-*(Note: LOKSETU runs with 100% full functionality out-of-the-box using its built-in synthetic database and fallback AI engine even without any external API keys).*
+*(Note: Public pages, Services Directory, and the deterministic AI intake engine work without external AI keys, while server-side authentication, OTP delivery, and persistent grievance mutations require `DATABASE_URL` and/or Clerk credentials).*
 
 ### Step 3: Run Development Server
 ```bash
@@ -131,17 +134,16 @@ npm start
 
 ---
 
-## 🧪 Testing & Verification Report
+## 🧪 Reproducible Testing & Verification
 
-| Test Scenario | Steps Executed | Verification Result |
-| :--- | :--- | :--- |
-| **Role Switching** | Clicked Demo Switcher dropdown; selected Citizen, Officer, Supervisor, Collector, State Admin, Platform Admin. | **PASSED:** Permissions, titles, and active views segregated properly across all 6 roles. |
-| **Grievance Submission** | Used AI Auto-Fill with query *"No drinking water supply in Miyapur for three days"*; filled locality; attached photo; submitted. | **PASSED:** Generated ID `LKS-2026-XXXX`, assigned HMWSSB department, calculated 24h SLA, logged in audit trail. |
-| **AI Bilingual Intake** | Entered Telugu inquiry *"మా కాలనీలో మూడు రోజులుగా తాగునీటి సరఫరా నిలిచిపోయింది"*. | **PASSED:** AI parsed Telugu, identified HMWSSB Water Supply, generated Telugu confirmation draft. |
-| **Officer Action** | Logged in as Er. Rajesh Kumar; navigated to `/complaints/LKS-2026-7841`; acknowledged case; updated status to Resolved with remarks and evidence URL. | **PASSED:** Timeline updated with timestamp, citizen notified, status badge changed to Resolved. |
-| **Citizen Dispute / Reopen** | Disputed resolved case LKS-2026-7844; stated reason. | **PASSED:** Case flagged `REOPENED`, escalated for supervisor review, logged in audit trail. |
-| **District Audit Briefing** | Switched to District Collector Anuradha Rao; inspected performance matrix; downloaded audit report. | **PASSED:** Text report generated and downloaded with real-time statistics. |
-| **Production Build** | Executed `npm run build` under Turbopack. | **PASSED:** 32 static and partially prerendered pages compiled with zero errors. |
+Run the built-in unit test suite, type checker, linter, and production build directly from the repository:
+
+```bash
+npm test              # Unit tests for sanitization, cryptography, sessions, and rate limiting
+npx tsc --noEmit      # Strict TypeScript type checking
+npm run lint          # ESLint checks across all routes and components
+npm run build         # Production Next.js Turbopack build
+```
 
 ---
 

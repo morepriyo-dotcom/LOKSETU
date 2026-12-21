@@ -88,9 +88,7 @@ export default function CitizenDashboard() {
     setProfileMessage({ type: 'success', text: 'Profile updated.' });
   };
 
-  const myComplaints = complaints.filter(
-    (c) => c.citizenId === currentUser.id || currentUser.role === 'citizen'
-  );
+  const myComplaints = complaints.filter((c) => c.citizenId === currentUser.id);
 
   const activeCases = myComplaints.filter((c) => c.status !== 'resolved' && c.status !== 'closed');
   const resolvedCases = myComplaints.filter((c) => c.status === 'resolved' || c.status === 'closed');

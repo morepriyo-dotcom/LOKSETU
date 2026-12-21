@@ -2,7 +2,11 @@ import { NextResponse } from 'next/server';
 import { getPrisma, isDatabaseConfigured } from '@/lib/prisma';
 import { ensureDatabaseSeeded, mapDbComplaint, mapDbUser } from '@/lib/dbSeed';
 import { getServerSession } from '@/lib/session';
-import { getAuthenticatedActor } from '@/lib/serverAuth';
+import {
+  getAuthenticatedActor,
+  isOfficialRole,
+  redactComplaintForActor,
+} from '@/lib/serverAuth';
 
 export async function GET() {
   if (!isDatabaseConfigured()) {
@@ -13,8 +17,7 @@ export async function GET() {
     await ensureDatabaseSeeded();
     const prisma = getPrisma();
     const [actor, session] = await Promise.all([getAuthenticatedActor(), getServerSession()]);
-    const isOfficial =
-      actor && ['officer', 'collector', 'state_admin', 'platform_admin'].includes(actor.role);
+    const isOfficial = Boolean(actor && isOfficialRole(actor.role));
 
     const [users, complaints, notifications, auditLogs, settings] = await Promise.all([
       actor ? prisma.user.findMany({ orderBy: { createdAt: 'asc' } }) : Promise.resolve([]),
@@ -29,17 +32,7 @@ export async function GET() {
     return NextResponse.json({
       configured: true,
       users: users.map(mapDbUser),
-      complaints: complaints.map((row) => {
-        const mapped = mapDbComplaint(row);
-        if (!actor) {
-          return {
-            ...mapped,
-            citizenPhone: '',
-            citizenEmail: undefined,
-          };
-        }
-        return mapped;
-      }),
+      complaints: complaints.map((row) => redactComplaintForActor(mapDbComplaint(row), actor)),
       notifications: notifications.map((n) => ({
         ...n,
         createdAt: n.createdAt.toISOString(),
