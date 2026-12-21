@@ -55,7 +55,7 @@ async function findDbUserByIdentifier(identifier: string, requiredRole?: UserRol
 }
 
 export async function POST(req: NextRequest) {
-  const limit = checkRateLimit(`auth:${getClientIp(req)}`, { limit: 15, windowMs: 60_000 });
+  const limit = await checkRateLimit(`auth:${getClientIp(req)}`, { limit: 15, windowMs: 60_000 });
   if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
 
   try {

@@ -88,7 +88,7 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  const limit = checkRateLimit(`complaints-patch:${getClientIp(request)}`, { limit: 30, windowMs: 60_000 });
+  const limit = await checkRateLimit(`complaints-patch:${getClientIp(request)}`, { limit: 30, windowMs: 60_000 });
   if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
 
   const authResult = await requireAuthenticatedActor();

@@ -12,7 +12,7 @@ import {
 import type { UserProfile } from '@/types';
 
 export async function PATCH(request: NextRequest) {
-  const limit = checkRateLimit(`profile:${getClientIp(request)}`, { limit: 20, windowMs: 60_000 });
+  const limit = await checkRateLimit(`profile:${getClientIp(request)}`, { limit: 20, windowMs: 60_000 });
   if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
 
   const authResult = await requireAuthenticatedActor();

@@ -5,7 +5,7 @@ import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit'
 import type { PlatformSettings } from '@/types';
 
 export async function PATCH(request: NextRequest) {
-  const limit = checkRateLimit(`settings:${getClientIp(request)}`, { limit: 20, windowMs: 60_000 });
+  const limit = await checkRateLimit(`settings:${getClientIp(request)}`, { limit: 20, windowMs: 60_000 });
   if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
 
   const authResult = await requireActorRole(['platform_admin']);

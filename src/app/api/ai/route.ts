@@ -4,7 +4,7 @@ import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit'
 import { sanitizeMultiline, sanitizeSingleLine } from '@/lib/sanitize';
 
 export async function POST(req: NextRequest) {
-  const limit = checkRateLimit(`ai:${getClientIp(req)}`, { limit: 20, windowMs: 60_000 });
+  const limit = await checkRateLimit(`ai:${getClientIp(req)}`, { limit: 20, windowMs: 60_000 });
   if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
 
   try {

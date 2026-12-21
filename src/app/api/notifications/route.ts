@@ -5,7 +5,7 @@ import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit'
 import { sanitizeSingleLine } from '@/lib/sanitize';
 
 export async function PATCH(request: NextRequest) {
-  const limit = checkRateLimit(`notifications:${getClientIp(request)}`, { limit: 30, windowMs: 60_000 });
+  const limit = await checkRateLimit(`notifications:${getClientIp(request)}`, { limit: 30, windowMs: 60_000 });
   if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
 
   const authResult = await requireAuthenticatedActor();

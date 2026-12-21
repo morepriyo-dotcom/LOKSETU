@@ -5,7 +5,7 @@ import { requireActorRole } from '@/lib/serverAuth';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
 
 export async function POST(request: NextRequest) {
-  const limit = checkRateLimit(`reset:${getClientIp(request)}`, { limit: 5, windowMs: 60_000 });
+  const limit = await checkRateLimit(`reset:${getClientIp(request)}`, { limit: 5, windowMs: 60_000 });
   if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
 
   const authResult = await requireActorRole(['platform_admin']);

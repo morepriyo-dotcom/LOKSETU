@@ -129,7 +129,7 @@ export const Footer: React.FC = () => {
           <div className="text-center sm:text-left">
             © 2026 Government of Telangana • LOKSETU Civic Platform (Department of ITE&amp;C)
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 sm:pr-28">
             <span className="font-mono text-[11px] text-slate-400">TS-GOV-LOKSETU v2.0</span>
           </div>
         </div>

@@ -49,7 +49,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const limit = checkRateLimit(`complaints-post:${getClientIp(request)}`, { limit: 15, windowMs: 60_000 });
+  const limit = await checkRateLimit(`complaints-post:${getClientIp(request)}`, { limit: 15, windowMs: 60_000 });
   if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
 
   const authResult = await requireAuthenticatedActor();

@@ -33,7 +33,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const limit = checkRateLimit(`service-apps:${getClientIp(request)}`, { limit: 20, windowMs: 60_000 });
+  const limit = await checkRateLimit(`service-apps:${getClientIp(request)}`, { limit: 20, windowMs: 60_000 });
   if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
 
   const authResult = await requireAuthenticatedActor();

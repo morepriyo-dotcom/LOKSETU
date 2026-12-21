@@ -14,7 +14,7 @@ import type { AuthSession, UserProfile, UserRole } from '@/types';
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
-  const limit = checkRateLimit(`auth-login:${ip}`, { limit: 20, windowMs: 60_000 });
+  const limit = await checkRateLimit(`auth-login:${ip}`, { limit: 20, windowMs: 60_000 });
   if (!limit.allowed) {
     return rateLimitResponse(limit.resetInSeconds);
   }
