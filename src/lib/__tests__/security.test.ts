@@ -16,6 +16,7 @@ import {
   normalizeIdentifier,
 } from '../cryptoAuth.ts';
 import { encodeSessionToken, decodeSessionToken } from '../sessionToken.ts';
+import { checkRateLimit } from '../rateLimitCore.ts';
 
 describe('Input Sanitization & XSS Guard', () => {
   it('strips control characters and caps length', () => {
@@ -80,5 +81,43 @@ describe('Session Token Integrity & Expiry', () => {
       loggedInAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(),
     });
     assert.equal(decodeSessionToken(expired), null);
+  });
+});
+
+describe('Sliding-Window & Upstash Redis Rate Limiter', () => {
+  it('enforces in-memory rate limit and returns reset time', async () => {
+    const key = `mem-bucket-${Date.now()}`;
+    const first = await checkRateLimit(key, { limit: 2, windowMs: 10_000 });
+    const second = await checkRateLimit(key, { limit: 2, windowMs: 10_000 });
+    const third = await checkRateLimit(key, { limit: 2, windowMs: 10_000 });
+
+    assert.equal(first.allowed, true);
+    assert.equal(second.allowed, true);
+    assert.equal(third.allowed, false);
+    assert.ok(third.resetInSeconds >= 1);
+  });
+
+  it('uses Upstash Redis REST pipeline when env vars are set', async () => {
+    process.env.UPSTASH_REDIS_REST_URL = 'https://example-redis.upstash.io';
+    process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
+    try {
+      let calledUrl = '';
+      const mockFetch = (async (url: string | URL | Request) => {
+        calledUrl = String(url);
+        return new Response(
+          JSON.stringify([{ result: 3 }, { result: 1 }, { result: 42 }]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }) as typeof fetch;
+
+      const result = await checkRateLimit('api-test', { limit: 2, windowMs: 60_000 }, mockFetch);
+      assert.equal(calledUrl, 'https://example-redis.upstash.io/pipeline');
+      assert.equal(result.allowed, false);
+      assert.equal(result.remaining, 0);
+      assert.equal(result.resetInSeconds, 42);
+    } finally {
+      delete process.env.UPSTASH_REDIS_REST_URL;
+      delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    }
   });
 });
