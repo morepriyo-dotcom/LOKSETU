@@ -5,14 +5,19 @@ import type { AuthSession, UserRole } from '@/types';
 const SESSION_COOKIE_NAME = 'loksetu_session';
 
 function getAuthSecret(): string {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('AUTH_SECRET environment variable must be set in production.');
-    }
-    return 'loksetu-dev-only-secret-do-not-use-in-prod';
+  if (process.env.AUTH_SECRET) {
+    return process.env.AUTH_SECRET;
   }
-  return secret;
+  if (process.env.CLERK_SECRET_KEY) {
+    return crypto
+      .createHash('sha256')
+      .update(`loksetu-session:${process.env.CLERK_SECRET_KEY}`)
+      .digest('hex');
+  }
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('AUTH_SECRET environment variable must be set in production.');
+  }
+  return 'loksetu-dev-only-secret-do-not-use-in-prod';
 }
 
 function signPayload(payloadBase64: string): string {
