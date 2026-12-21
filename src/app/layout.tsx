@@ -15,9 +15,22 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.loksetu.app'),
   title: 'LOKSETU | Telangana Civic Grievance & Public Services Prototype',
   description:
     'Independent GovTech demonstration prototype for citizen grievance redressal, SLA-tracked department accountability, and verified public services discovery.',
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    url: 'https://www.loksetu.app',
+    siteName: 'LOKSETU',
+    title: 'LOKSETU | Telangana Civic Grievance & Public Services Prototype',
+    description:
+      'Independent GovTech demonstration prototype for citizen grievance redressal, SLA-tracked department accountability, and verified public services discovery.',
+    images: ['/images/telangana-official-emblem.jpg'],
+  },
   icons: {
     icon: '/images/telangana-official-emblem.jpg',
     shortcut: '/images/telangana-official-emblem.jpg',
