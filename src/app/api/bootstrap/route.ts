@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getPrisma, isDatabaseConfigured } from '@/lib/prisma';
 import { ensureDatabaseSeeded, mapDbComplaint, mapDbUser } from '@/lib/dbSeed';
 import { getServerSession } from '@/lib/session';
+import { getAuthenticatedActor } from '@/lib/serverAuth';
 
 export async function GET() {
   if (!isDatabaseConfigured()) {
@@ -11,19 +12,34 @@ export async function GET() {
   try {
     await ensureDatabaseSeeded();
     const prisma = getPrisma();
-    const [users, complaints, notifications, auditLogs, settings, session] = await Promise.all([
-      prisma.user.findMany({ orderBy: { createdAt: 'asc' } }),
+    const [actor, session] = await Promise.all([getAuthenticatedActor(), getServerSession()]);
+    const isOfficial =
+      actor && ['officer', 'collector', 'state_admin', 'platform_admin'].includes(actor.role);
+
+    const [users, complaints, notifications, auditLogs, settings] = await Promise.all([
+      actor ? prisma.user.findMany({ orderBy: { createdAt: 'asc' } }) : Promise.resolve([]),
       prisma.complaint.findMany({ orderBy: { submittedAt: 'desc' } }),
-      prisma.notification.findMany({ orderBy: { createdAt: 'desc' } }),
-      prisma.auditLog.findMany({ orderBy: { timestamp: 'desc' }, take: 100 }),
+      actor ? prisma.notification.findMany({ orderBy: { createdAt: 'desc' } }) : Promise.resolve([]),
+      isOfficial
+        ? prisma.auditLog.findMany({ orderBy: { timestamp: 'desc' }, take: 100 })
+        : Promise.resolve([]),
       prisma.platformSetting.findUnique({ where: { id: 'default' } }),
-      getServerSession(),
     ]);
 
     return NextResponse.json({
       configured: true,
       users: users.map(mapDbUser),
-      complaints: complaints.map(mapDbComplaint),
+      complaints: complaints.map((row) => {
+        const mapped = mapDbComplaint(row);
+        if (!actor) {
+          return {
+            ...mapped,
+            citizenPhone: '',
+            citizenEmail: undefined,
+          };
+        }
+        return mapped;
+      }),
       notifications: notifications.map((n) => ({
         ...n,
         createdAt: n.createdAt.toISOString(),

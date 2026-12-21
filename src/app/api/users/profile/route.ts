@@ -1,33 +1,60 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPrisma, isDatabaseConfigured } from '@/lib/prisma';
 import { ensureDatabaseSeeded, mapDbUser } from '@/lib/dbSeed';
+import { requireAuthenticatedActor } from '@/lib/serverAuth';
+import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
+import {
+  sanitizeAvatarUrl,
+  sanitizeEmail,
+  sanitizePhone,
+  sanitizeSingleLine,
+} from '@/lib/sanitize';
 import type { UserProfile } from '@/types';
 
 export async function PATCH(request: NextRequest) {
+  const limit = checkRateLimit(`profile:${getClientIp(request)}`, { limit: 20, windowMs: 60_000 });
+  if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
+
+  const authResult = await requireAuthenticatedActor();
+  if (authResult.error) return authResult.error;
+
   try {
     const body = (await request.json()) as Partial<UserProfile>;
-    if (!body?.id || !body?.name?.trim()) {
+    const targetUserId = sanitizeSingleLine(body?.id, 128) || authResult.actor.userId;
+
+    if (targetUserId !== authResult.actor.userId && authResult.actor.role !== 'platform_admin') {
+      return NextResponse.json(
+        { error: 'Forbidden: you can only update your own profile.' },
+        { status: 403 }
+      );
+    }
+
+    const cleanName = sanitizeSingleLine(body?.name, 120);
+    if (!cleanName) {
       return NextResponse.json(
         { error: 'User ID and full name are required.' },
         { status: 400 }
       );
     }
 
+    const cleanEmail = sanitizeEmail(body?.email) || `${targetUserId}@citizen.telangana.gov.in`;
+    const cleanPhone = sanitizePhone(body?.phone) || '+91 90000 00000';
+    const cleanDistrict = sanitizeSingleLine(body?.district, 80) || 'Hyderabad';
+    const cleanMandal = sanitizeSingleLine(body?.mandal, 80) || undefined;
+    const cleanAvatar = sanitizeAvatarUrl(body?.avatar);
+    const cleanBadge = sanitizeSingleLine(body?.badge, 60) || undefined;
+
     const sanitized: UserProfile = {
-      id: body.id,
-      name: body.name.trim(),
-      email: body.email?.trim() || `${body.id}@citizen.telangana.gov.in`,
-      phone: body.phone?.trim() || '+91 90000 00000',
-      role: body.role || 'citizen',
-      canSupervise: Boolean(body.canSupervise),
-      district: body.district?.trim() || 'Hyderabad',
-      mandal: body.mandal?.trim() || undefined,
-      departmentId: body.departmentId,
-      departmentName: body.departmentName,
-      designation: body.designation,
-      avatar: body.avatar?.trim() || undefined,
-      badge: body.badge?.trim() || undefined,
-      createdAt: body.createdAt || new Date().toISOString(),
+      id: targetUserId,
+      name: cleanName,
+      email: cleanEmail,
+      phone: cleanPhone,
+      role: authResult.actor.role,
+      district: cleanDistrict,
+      mandal: cleanMandal,
+      avatar: cleanAvatar,
+      badge: cleanBadge,
+      createdAt: new Date().toISOString(),
     };
 
     if (!isDatabaseConfigured()) {
@@ -39,8 +66,8 @@ export async function PATCH(request: NextRequest) {
 
     const existingWithEmail = await prisma.user.findFirst({
       where: {
-        email: sanitized.email,
-        NOT: { id: sanitized.id },
+        email: cleanEmail,
+        NOT: { id: targetUserId },
       },
       select: { id: true },
     });
@@ -52,32 +79,36 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
+    const existingUser = await prisma.user.findUnique({
+      where: { id: targetUserId },
+      select: { role: true, canSupervise: true },
+    });
+
+    const preservedRole = existingUser?.role || authResult.actor.role;
+
     const updated = await prisma.user.upsert({
-      where: { id: sanitized.id },
+      where: { id: targetUserId },
       update: {
-        name: sanitized.name,
-        email: sanitized.email,
-        phone: sanitized.phone,
-        district: sanitized.district,
-        mandal: sanitized.mandal ?? null,
-        avatar: sanitized.avatar ?? null,
-        badge: sanitized.badge ?? null,
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        district: cleanDistrict,
+        mandal: cleanMandal ?? null,
+        avatar: cleanAvatar ?? null,
+        badge: cleanBadge ?? null,
       },
       create: {
-        id: sanitized.id,
-        name: sanitized.name,
-        email: sanitized.email,
-        phone: sanitized.phone,
-        role: sanitized.role,
-        canSupervise: Boolean(sanitized.canSupervise),
-        district: sanitized.district,
-        mandal: sanitized.mandal ?? null,
-        departmentId: sanitized.departmentId ?? null,
-        departmentName: sanitized.departmentName ?? null,
-        designation: sanitized.designation ?? null,
-        avatar: sanitized.avatar ?? null,
-        badge: sanitized.badge ?? null,
-        createdAt: new Date(sanitized.createdAt),
+        id: targetUserId,
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        role: preservedRole,
+        canSupervise: Boolean(existingUser?.canSupervise),
+        district: cleanDistrict,
+        mandal: cleanMandal ?? null,
+        avatar: cleanAvatar ?? null,
+        badge: cleanBadge ?? null,
+        createdAt: new Date(),
       },
     });
 
@@ -92,7 +123,7 @@ export async function PATCH(request: NextRequest) {
         entityType: 'user',
         entityId: updated.id,
         details: `Updated citizen profile (${updated.district}${updated.mandal ? `, ${updated.mandal}` : ''}).`,
-        ipAddress: '127.0.0.1 (Verified Session)',
+        ipAddress: getClientIp(request),
         severity: 'info',
       },
     });

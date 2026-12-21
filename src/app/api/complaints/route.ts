@@ -4,6 +4,15 @@ import { getPrisma, isDatabaseConfigured } from '@/lib/prisma';
 import { ensureDatabaseSeeded, mapDbComplaint } from '@/lib/dbSeed';
 import { screenComplaintLocally } from '@/lib/gemini';
 import { initialDepartments, initialUsers } from '@/data/mockData';
+import { getAuthenticatedActor, requireAuthenticatedActor } from '@/lib/serverAuth';
+import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
+import {
+  sanitizeEmail,
+  sanitizeMultiline,
+  sanitizePhone,
+  sanitizePincode,
+  sanitizeSingleLine,
+} from '@/lib/sanitize';
 import type { Complaint } from '@/types';
 
 export async function GET() {
@@ -14,10 +23,24 @@ export async function GET() {
   try {
     await ensureDatabaseSeeded();
     const prisma = getPrisma();
-    const rows = await prisma.complaint.findMany({ orderBy: { submittedAt: 'desc' } });
+    const [rows, actor] = await Promise.all([
+      prisma.complaint.findMany({ orderBy: { submittedAt: 'desc' } }),
+      getAuthenticatedActor(),
+    ]);
+    const complaints = rows.map((row) => {
+      const mapped = mapDbComplaint(row);
+      if (!actor) {
+        return {
+          ...mapped,
+          citizenPhone: '',
+          citizenEmail: undefined,
+        };
+      }
+      return mapped;
+    });
     return NextResponse.json({
       configured: true,
-      complaints: rows.map(mapDbComplaint),
+      complaints,
     });
   } catch (error) {
     console.error('GET /api/complaints error:', error);
@@ -26,6 +49,12 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const limit = checkRateLimit(`complaints-post:${getClientIp(request)}`, { limit: 15, windowMs: 60_000 });
+  if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
+
+  const authResult = await requireAuthenticatedActor();
+  if (authResult.error) return authResult.error;
+
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ configured: false }, { status: 200 });
   }
@@ -35,30 +64,42 @@ export async function POST(request: NextRequest) {
     const prisma = getPrisma();
     const body = (await request.json()) as Partial<Complaint>;
 
-    if (!body.title || !body.description || !body.citizenId || !body.citizenName) {
+    const cleanTitle = sanitizeSingleLine(body.title, 200);
+    const cleanDescription = sanitizeMultiline(body.description, 4000);
+    const cleanCitizenName = sanitizeSingleLine(body.citizenName, 120);
+
+    if (!cleanTitle || !cleanDescription || !cleanCitizenName) {
       return NextResponse.json({ error: 'Missing required complaint fields' }, { status: 400 });
     }
 
     const existing = await prisma.complaint.findMany({ orderBy: { submittedAt: 'desc' } });
     const mappedExisting = existing.map(mapDbComplaint);
-    const aiAssessment = screenComplaintLocally(body.title, body.description, mappedExisting);
+    const aiAssessment = screenComplaintLocally(cleanTitle, cleanDescription, mappedExisting);
 
     const now = new Date();
     const slaHours = body.slaHours || (aiAssessment.suggestedPriority === 'critical' ? 24 : 48);
     const slaDeadline = new Date(now.getTime() + slaHours * 60 * 60 * 1000);
 
-    const deptId = body.departmentId || aiAssessment.suggestedDepartmentId;
+    const deptId = sanitizeSingleLine(body.departmentId, 64) || aiAssessment.suggestedDepartmentId;
     const deptObj = initialDepartments.find((d) => d.id === deptId);
     const assignedOfficer = initialUsers.find((u) => u.role === 'officer' && u.departmentId === deptId);
-    const newId = body.id || `LKS-2026-${Math.floor(7856 + Math.random() * 2000)}`;
+    const newId = `LKS-2026-${Math.floor(7856 + Math.random() * 2000)}`;
+    const actorUserId = authResult.actor.userId;
+    const cleanLocality = sanitizeSingleLine(body.locality, 120) || 'Local Ward';
+    const cleanDistrict = sanitizeSingleLine(body.district, 80) || 'Hyderabad';
+    const cleanMandal = sanitizeSingleLine(body.mandal, 80) || 'Serilingampally';
+    const cleanAddress = sanitizeSingleLine(body.address, 250);
+    const cleanPincode = sanitizePincode(body.pincode) || '500049';
+    const cleanPhone = sanitizePhone(body.citizenPhone) || '';
+    const cleanEmail = sanitizeEmail(body.citizenEmail);
 
     const actionHistory = [
       {
         id: `act-${Date.now()}-1`,
         timestamp: now.toISOString(),
-        actorId: body.citizenId,
-        actorName: body.citizenName,
-        actorRole: 'citizen',
+        actorId: actorUserId,
+        actorName: cleanCitizenName,
+        actorRole: authResult.actor.role,
         action: 'Complaint Submitted',
         note: 'Registered via LOKSETU Citizen Portal',
       },
@@ -77,20 +118,20 @@ export async function POST(request: NextRequest) {
       const complaint = await tx.complaint.create({
         data: {
           id: newId,
-          citizenId: body.citizenId!,
-          citizenName: body.citizenName!,
-          citizenPhone: body.citizenPhone || '',
-          citizenEmail: body.citizenEmail ?? null,
-          title: body.title!,
-          description: body.description!,
+          citizenId: actorUserId,
+          citizenName: cleanCitizenName,
+          citizenPhone: cleanPhone,
+          citizenEmail: cleanEmail,
+          title: cleanTitle,
+          description: cleanDescription,
           category: body.category || aiAssessment.suggestedCategory,
           departmentId: deptId,
-          departmentName: deptObj?.name || body.departmentName || aiAssessment.suggestedDepartment,
-          district: body.district || 'Hyderabad',
-          mandal: body.mandal || 'Serilingampally',
-          locality: body.locality || 'Local Ward',
-          address: body.address || '',
-          pincode: body.pincode || '500049',
+          departmentName: deptObj?.name || sanitizeSingleLine(body.departmentName, 160) || aiAssessment.suggestedDepartment,
+          district: cleanDistrict,
+          mandal: cleanMandal,
+          locality: cleanLocality,
+          address: cleanAddress,
+          pincode: cleanPincode,
           coordinates: (body.coordinates as Prisma.InputJsonValue) ?? undefined,
           attachments: (body.attachments || []) as unknown as Prisma.InputJsonValue,
           priority: body.priority || aiAssessment.suggestedPriority,
@@ -113,9 +154,9 @@ export async function POST(request: NextRequest) {
         data: {
           id: `log-${Date.now()}`,
           timestamp: now,
-          actorId: body.citizenId!,
-          actorName: body.citizenName!,
-          actorRole: 'citizen',
+          actorId: actorUserId,
+          actorName: cleanCitizenName,
+          actorRole: authResult.actor.role,
           action: 'COMPLAINT_CREATED',
           entityId: newId,
           details: `Submitted ${newId} to ${deptObj?.code || deptId} with AI confidence ${aiAssessment.confidenceScore}%`,
@@ -130,7 +171,7 @@ export async function POST(request: NextRequest) {
             recipientId: assignedOfficer.id,
             recipientRole: 'officer',
             title: `New Case Assigned: ${newId}`,
-            message: `${body.title} in ${body.locality || 'your jurisdiction'}. SLA: ${slaHours}h.`,
+            message: `${cleanTitle} in ${cleanLocality}. SLA: ${slaHours}h.`,
             type: aiAssessment.suggestedPriority === 'critical' ? 'alert' : 'info',
             read: false,
             createdAt: now,

@@ -16,6 +16,8 @@ import {
   getServerSession,
   getSessionCookieOptions,
 } from '@/lib/session';
+import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
+import { sanitizeSingleLine } from '@/lib/sanitize';
 import type { AuthSession, UserRole } from '@/types';
 
 const OTP_TTL_MS = 5 * 60 * 1000; // 5 minutes
@@ -53,6 +55,9 @@ async function findDbUserByIdentifier(identifier: string, requiredRole?: UserRol
 }
 
 export async function POST(req: NextRequest) {
+  const limit = checkRateLimit(`auth:${getClientIp(req)}`, { limit: 15, windowMs: 60_000 });
+  if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
+
   try {
     const body = (await req.json()) as {
       action?: 'login' | 'register' | 'send_otp' | 'logout';
@@ -63,6 +68,9 @@ export async function POST(req: NextRequest) {
       requiredRole?: UserRole;
       citizenName?: string;
     };
+    if (body.citizenName) {
+      body.citizenName = sanitizeSingleLine(body.citizenName, 120);
+    }
 
     const action = body.action || 'login';
 

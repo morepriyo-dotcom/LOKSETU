@@ -5,7 +5,14 @@ import type { AuthSession, UserRole } from '@/types';
 const SESSION_COOKIE_NAME = 'loksetu_session';
 
 function getAuthSecret(): string {
-  return process.env.AUTH_SECRET || 'loksetu-dev-secret-change-in-production';
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('AUTH_SECRET environment variable must be set in production.');
+    }
+    return 'loksetu-dev-only-secret-do-not-use-in-prod';
+  }
+  return secret;
 }
 
 function signPayload(payloadBase64: string): string {
@@ -36,6 +43,13 @@ export function decodeSessionToken(token: string): AuthSession | null {
   try {
     const parsed = JSON.parse(Buffer.from(payloadBase64, 'base64url').toString('utf8')) as AuthSession;
     if (!parsed.userId || !parsed.role) return null;
+    if (parsed.loggedInAt) {
+      const issuedAt = Date.parse(parsed.loggedInAt);
+      const maxAgeMs = 7 * 24 * 60 * 60 * 1000;
+      if (!Number.isFinite(issuedAt) || Date.now() - issuedAt > maxAgeMs) {
+        return null;
+      }
+    }
     return parsed;
   } catch {
     return null;

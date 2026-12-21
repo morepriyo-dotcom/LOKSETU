@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { getPrisma, isDatabaseConfigured } from '@/lib/prisma';
 import { ensureDatabaseSeeded, mapDbComplaint } from '@/lib/dbSeed';
+import { getAuthenticatedActor, requireAuthenticatedActor } from '@/lib/serverAuth';
+import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
+import { sanitizeMultiline } from '@/lib/sanitize';
 import type { ActionHistoryEntry, CitizenFeedback, ComplaintStatus, UserRole } from '@/types';
 
 type PatchPayload =
@@ -58,15 +61,23 @@ export async function GET(
     const { id } = await context.params;
     await ensureDatabaseSeeded();
     const prisma = getPrisma();
-    const row = await prisma.complaint.findFirst({
-      where: { id: { equals: id, mode: 'insensitive' } },
-    });
+    const [row, actor] = await Promise.all([
+      prisma.complaint.findFirst({
+        where: { id: { equals: id, mode: 'insensitive' } },
+      }),
+      getAuthenticatedActor(),
+    ]);
 
     if (!row) {
       return NextResponse.json({ error: 'Complaint not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ configured: true, complaint: mapDbComplaint(row) });
+    const mapped = mapDbComplaint(row);
+    const safeComplaint = actor
+      ? mapped
+      : { ...mapped, citizenPhone: '', citizenEmail: undefined };
+
+    return NextResponse.json({ configured: true, complaint: safeComplaint });
   } catch (error) {
     console.error('GET /api/complaints/[id] error:', error);
     return NextResponse.json({ error: 'Failed to load complaint' }, { status: 500 });
@@ -77,6 +88,12 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const limit = checkRateLimit(`complaints-patch:${getClientIp(request)}`, { limit: 30, windowMs: 60_000 });
+  if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
+
+  const authResult = await requireAuthenticatedActor();
+  if (authResult.error) return authResult.error;
+
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ configured: false }, { status: 200 });
   }
@@ -92,6 +109,30 @@ export async function PATCH(
     }
 
     const body = (await request.json()) as PatchPayload;
+    const { actor } = authResult;
+    const officialRoles: UserRole[] = ['officer', 'collector', 'state_admin', 'platform_admin'];
+
+    if (body.action === 'reopen' || body.action === 'feedback') {
+      if (existing.citizenId !== actor.userId && actor.role !== 'platform_admin') {
+        return NextResponse.json({ error: 'Forbidden: only the submitting citizen can perform this action.' }, { status: 403 });
+      }
+      if (body.action === 'reopen') {
+        body.reason = sanitizeMultiline(body.reason, 1000);
+      }
+    } else if (body.action === 'status' || body.action === 'assign' || body.action === 'escalate') {
+      if (!officialRoles.includes(actor.role)) {
+        return NextResponse.json({ error: 'Forbidden: official role required.' }, { status: 403 });
+      }
+      if (body.action === 'status' && body.note) {
+        body.note = sanitizeMultiline(body.note, 2000);
+      }
+      if (body.action === 'escalate') {
+        body.reason = sanitizeMultiline(body.reason, 1000);
+      }
+    } else {
+      return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+    }
+
     const now = new Date();
     const history = (existing.actionHistory as unknown as ActionHistoryEntry[]) || [];
 

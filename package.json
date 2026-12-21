@@ -12,15 +12,12 @@
   "dependencies": {
     "@clerk/nextjs": "^7.15.3",
     "@opennextjs/cloudflare": "^1.20.19",
-    "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^6.19.3",
-    "clsx": "^2.1.1",
     "lucide-react": "^1.66.0",
     "next": "16.4.5",
     "pg": "^8.23.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "tailwind-merge": "^3.7.0"
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",

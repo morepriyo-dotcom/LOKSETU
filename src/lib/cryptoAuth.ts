@@ -22,7 +22,14 @@ export function generateOtpCode(): string {
 }
 
 function getOtpSecret(): string {
-  return process.env.AUTH_SECRET || 'loksetu-dev-secret-change-in-production';
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('AUTH_SECRET environment variable must be set in production.');
+    }
+    return 'loksetu-dev-only-secret-do-not-use-in-prod';
+  }
+  return secret;
 }
 
 export function normalizeIdentifier(identifier: string, channel: 'email' | 'phone'): string {

@@ -1,75 +1,140 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth, currentUser } from '@clerk/nextjs/server';
 import { getPrisma, isDatabaseConfigured } from '@/lib/prisma';
 import { ensureDatabaseSeeded, mapDbUser } from '@/lib/dbSeed';
 import { encodeSessionToken, getSessionCookieOptions } from '@/lib/session';
-import type { AuthSession, UserProfile } from '@/types';
+import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
+import {
+  sanitizeAvatarUrl,
+  sanitizeEmail,
+  sanitizePhone,
+  sanitizeSingleLine,
+} from '@/lib/sanitize';
+import type { AuthSession, UserProfile, UserRole } from '@/types';
 
 export async function POST(request: NextRequest) {
-  try {
-    const body = (await request.json()) as {
-      user: UserProfile;
-      session: AuthSession;
-    };
+  const ip = getClientIp(request);
+  const limit = checkRateLimit(`auth-login:${ip}`, { limit: 20, windowMs: 60_000 });
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.resetInSeconds);
+  }
 
-    if (!body?.user?.id || !body?.session?.role) {
-      return NextResponse.json({ error: 'Invalid login payload' }, { status: 400 });
+  try {
+    if (!process.env.CLERK_SECRET_KEY) {
+      return NextResponse.json(
+        { error: 'Direct session minting is disabled. Use /api/auth.' },
+        { status: 403 }
+      );
     }
 
-    let persistedUser = body.user;
+    const { userId } = await auth();
+    const clerkUser = await currentUser();
+    if (!userId || !clerkUser) {
+      return NextResponse.json({ error: 'Valid Clerk authentication is required.' }, { status: 401 });
+    }
+
+    const body = (await request.json().catch(() => ({}))) as {
+      user?: Partial<UserProfile>;
+      session?: Partial<AuthSession>;
+    };
+
+    const primaryEmail =
+      sanitizeEmail(clerkUser.primaryEmailAddress?.emailAddress) ||
+      sanitizeEmail(body.user?.email) ||
+      `${userId}@citizen.telangana.gov.in`;
+    const primaryPhone =
+      sanitizePhone(clerkUser.primaryPhoneNumber?.phoneNumber) ||
+      sanitizePhone(body.user?.phone) ||
+      '+91 90000 00000';
+    const verifiedName =
+      sanitizeSingleLine(
+        clerkUser.fullName || clerkUser.firstName || body.user?.name || primaryEmail.split('@')[0],
+        120
+      ) || 'Verified Citizen';
+
+    let persistedUser: UserProfile = {
+      id: userId,
+      name: verifiedName,
+      email: primaryEmail,
+      phone: primaryPhone,
+      role: 'citizen',
+      district: sanitizeSingleLine(body.user?.district, 80) || 'Hyderabad',
+      mandal: sanitizeSingleLine(body.user?.mandal, 80) || undefined,
+      avatar: sanitizeAvatarUrl(clerkUser.imageUrl),
+      badge: 'Clerk Verified',
+      createdAt: new Date().toISOString(),
+    };
+
+    let authoritativeRole: UserRole = 'citizen';
 
     if (isDatabaseConfigured()) {
       await ensureDatabaseSeeded();
       const prisma = getPrisma();
 
-      const upserted = await prisma.user.upsert({
-        where: { id: body.user.id },
-        update: {
-          name: body.user.name,
-          phone: body.user.phone,
-          role: body.user.role,
-          district: body.user.district,
-          mandal: body.user.mandal ?? null,
-        },
-        create: {
-          id: body.user.id,
-          name: body.user.name,
-          email: body.user.email,
-          phone: body.user.phone,
-          role: body.user.role,
-          canSupervise: Boolean(body.user.canSupervise),
-          district: body.user.district,
-          mandal: body.user.mandal ?? null,
-          departmentId: body.user.departmentId ?? null,
-          departmentName: body.user.departmentName ?? null,
-          designation: body.user.designation ?? null,
-          avatar: body.user.avatar ?? null,
-          badge: body.user.badge ?? null,
-          createdAt: new Date(body.user.createdAt || Date.now()),
+      const existing = await prisma.user.findFirst({
+        where: {
+          OR: [{ id: userId }, { email: primaryEmail }],
         },
       });
+
+      if (existing) {
+        authoritativeRole = existing.role as UserRole;
+        const updated = await prisma.user.update({
+          where: { id: existing.id },
+          data: {
+            name: existing.name || verifiedName,
+            avatar: existing.avatar ?? sanitizeAvatarUrl(clerkUser.imageUrl) ?? null,
+          },
+        });
+        persistedUser = mapDbUser(updated);
+      } else {
+        const created = await prisma.user.create({
+          data: {
+            id: userId,
+            name: verifiedName,
+            email: primaryEmail,
+            phone: primaryPhone,
+            role: 'citizen',
+            canSupervise: false,
+            district: persistedUser.district,
+            mandal: persistedUser.mandal ?? null,
+            avatar: persistedUser.avatar ?? null,
+            badge: 'Clerk Verified',
+            createdAt: new Date(),
+          },
+        });
+        persistedUser = mapDbUser(created);
+      }
 
       await prisma.auditLog.create({
         data: {
           id: `log-login-${Date.now()}`,
           timestamp: new Date(),
-          actorId: upserted.id,
-          actorName: upserted.name,
-          actorRole: upserted.role,
+          actorId: persistedUser.id,
+          actorName: persistedUser.name,
+          actorRole: authoritativeRole,
           action: 'USER_AUTHENTICATED',
-          entityId: upserted.id,
-          details: `Session started via ${body.session.method}/${body.session.authMode}`,
+          entityId: persistedUser.id,
+          details: 'Session started via verified Clerk authentication.',
           severity: 'info',
         },
       });
-
-      persistedUser = mapDbUser(upserted);
     }
 
-    const token = encodeSessionToken(body.session);
+    const session: AuthSession = {
+      userId: persistedUser.id,
+      role: authoritativeRole,
+      identifier: primaryEmail || primaryPhone,
+      method: primaryPhone && !primaryEmail ? 'phone' : 'email',
+      authMode: 'otp',
+      loggedInAt: new Date().toISOString(),
+    };
+
+    const token = encodeSessionToken(session);
     const response = NextResponse.json({
       success: true,
       user: persistedUser,
-      session: body.session,
+      session,
     });
     response.cookies.set(getSessionCookieOptions().name, token, getSessionCookieOptions());
     return response;

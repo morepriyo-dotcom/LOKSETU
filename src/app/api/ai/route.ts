@@ -1,37 +1,62 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { screenComplaintLocally, processCitizenAssistantMessage } from '@/lib/gemini';
+import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
+import { sanitizeMultiline, sanitizeSingleLine } from '@/lib/sanitize';
 
 export async function POST(req: NextRequest) {
+  const limit = checkRateLimit(`ai:${getClientIp(req)}`, { limit: 20, windowMs: 60_000 });
+  if (!limit.allowed) return rateLimitResponse(limit.resetInSeconds);
+
   try {
     const body = await req.json();
-    const { action, text, title, description, language = 'en', existingComplaints = [] } = body;
+    const action = body?.action;
+    const language = body?.language === 'te' ? 'te' : 'en';
+    const text = sanitizeMultiline(body?.text, 2000);
+    const title = sanitizeSingleLine(body?.title, 200);
+    const description = sanitizeMultiline(body?.description, 2000);
+    const existingComplaints = Array.isArray(body?.existingComplaints)
+      ? body.existingComplaints.slice(0, 50)
+      : [];
 
-    const apiKey = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY;
 
     if (action === 'chat') {
-      // If API key is available, we could call Google Gemini API or fall back gracefully
+      if (!text) {
+        return NextResponse.json({ error: 'Message text is required.' }, { status: 400 });
+      }
+
       if (apiKey) {
         try {
-          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{
-                  text: `You are the official LOKSETU GovTech Citizen Assistant for Telangana public services.
+          const response = await fetch(
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey,
+              },
+              body: JSON.stringify({
+                contents: [
+                  {
+                    parts: [
+                      {
+                        text: `You are the official LOKSETU GovTech Citizen Assistant for Telangana public services.
 Act responsibly, respectfully, and neutrally.
 Do not invent government schemes or fake links.
 Help the citizen structure their grievance or find verified public services.
-Citizen message: "${text}"
-Language requested: ${language}`
-                }]
-              }],
-              generationConfig: {
-                temperature: 0.2,
-                maxOutputTokens: 600,
-              }
-            })
-          });
+Citizen message: ${JSON.stringify(text)}
+Language requested: ${language}`,
+                      },
+                    ],
+                  },
+                ],
+                generationConfig: {
+                  temperature: 0.2,
+                  maxOutputTokens: 600,
+                },
+              }),
+            }
+          );
 
           if (response.ok) {
             const data = await response.json();
@@ -51,7 +76,6 @@ Language requested: ${language}`
         }
       }
 
-      // High-accuracy fallback engine
       const result = processCitizenAssistantMessage(text, language, existingComplaints);
       return NextResponse.json({
         success: true,
@@ -63,7 +87,12 @@ Language requested: ${language}`
     }
 
     if (action === 'screen') {
-      const assessment = screenComplaintLocally(title || text, description || text, existingComplaints);
+      const targetTitle = title || text;
+      const targetDescription = description || text;
+      if (!targetTitle && !targetDescription) {
+        return NextResponse.json({ error: 'Complaint text is required.' }, { status: 400 });
+      }
+      const assessment = screenComplaintLocally(targetTitle, targetDescription, existingComplaints);
       return NextResponse.json({
         success: true,
         assessment,
