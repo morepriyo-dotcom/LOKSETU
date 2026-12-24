@@ -38,6 +38,7 @@ describe('E2E HTTP Security, Auth & API Integration', () => {
       { method: 'GET', path: '/api/role-requests' },
       { method: 'POST', path: '/api/role-requests', body: { requestedRole: 'officer', employeeId: 'E1' } },
       { method: 'PATCH', path: '/api/role-requests', body: { id: 'r1', decision: 'approve' } },
+      { method: 'POST', path: '/api/upload' },
     ];
 
     for (const check of checks) {
@@ -51,9 +52,10 @@ describe('E2E HTTP Security, Auth & API Integration', () => {
   });
 
   it('redacts citizen PII on unauthenticated GET /api/complaints and /api/bootstrap', async () => {
-    const compRes = await fetch(`${BASE_URL}/api/complaints`);
+    const compRes = await fetch(`${BASE_URL}/api/complaints?limit=2`);
     assert.equal(compRes.status, 200);
     const compData = (await compRes.json()) as {
+      nextCursor?: string | null;
       complaints?: Array<{
         citizenName?: string;
         citizenPhone?: string;
@@ -61,6 +63,8 @@ describe('E2E HTTP Security, Auth & API Integration', () => {
         address?: string;
       }>;
     };
+    assert.ok('nextCursor' in compData);
+    assert.ok((compData.complaints || []).length <= 2);
     for (const c of compData.complaints || []) {
       assert.equal(c.citizenName, 'Verified Citizen');
       assert.equal(c.citizenPhone, '');

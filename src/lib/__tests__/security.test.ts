@@ -17,6 +17,7 @@ import {
 } from '../cryptoAuth.ts';
 import { encodeSessionToken, decodeSessionToken } from '../sessionToken.ts';
 import { checkRateLimit } from '../rateLimitCore.ts';
+import { getCachedJson, setCachedJson, invalidateCacheKeys } from '../redisCache.ts';
 
 describe('Input Sanitization & XSS Guard', () => {
   it('strips control characters and caps length', () => {
@@ -115,6 +116,54 @@ describe('Sliding-Window & Upstash Redis Rate Limiter', () => {
       assert.equal(result.allowed, false);
       assert.equal(result.remaining, 0);
       assert.equal(result.resetInSeconds, 42);
+    } finally {
+      delete process.env.UPSTASH_REDIS_REST_URL;
+      delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    }
+  });
+});
+
+describe('Redis & In-Memory Cache Helper', () => {
+  it('stores, reads, and invalidates JSON values in memory', async () => {
+    const key = `cache:test:${Date.now()}`;
+    await setCachedJson(key, { count: 42 }, 30);
+    const hit = await getCachedJson<{ count: number }>(key);
+    assert.deepEqual(hit, { count: 42 });
+
+    await invalidateCacheKeys([key]);
+    const miss = await getCachedJson<{ count: number }>(key);
+    assert.equal(miss, null);
+  });
+
+  it('uses Upstash REST pipeline when configured', async () => {
+    process.env.UPSTASH_REDIS_REST_URL = 'https://example-redis.upstash.io';
+    process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
+    try {
+      const calls: string[] = [];
+      const mockFetch = (async (url: string | URL | Request, init?: RequestInit) => {
+        const u = String(url);
+        calls.push(`${u}:${String(init?.body || '')}`);
+        if (u.includes('/get/')) {
+          return new Response(
+            JSON.stringify({ result: JSON.stringify({ ok: true }) }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        return new Response(
+          JSON.stringify([{ result: 'OK' }]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }) as typeof fetch;
+
+      await setCachedJson('cache:remote', { ok: true }, 30, mockFetch);
+      const hit = await getCachedJson<{ ok: boolean }>('cache:remote', mockFetch);
+      await invalidateCacheKeys(['cache:remote'], mockFetch);
+
+      assert.deepEqual(hit, { ok: true });
+      assert.equal(calls.length, 3);
+      assert.ok(calls[0].includes('"SET"'));
+      assert.ok(calls[1].includes('/get/cache%3Aremote'));
+      assert.ok(calls[2].includes('"DEL"'));
     } finally {
       delete process.env.UPSTASH_REDIS_REST_URL;
       delete process.env.UPSTASH_REDIS_REST_TOKEN;

@@ -19,24 +19,59 @@ import {
   sanitizeSingleLine,
 } from '@/lib/sanitize';
 import type { Complaint } from '@/types';
+import { getCachedJson, invalidateCacheKeys, setCachedJson } from '@/lib/redisCache';
+import { enqueueBackgroundTask } from '@/lib/asyncQueue';
 
-export async function GET() {
+const PUBLIC_COMPLAINTS_CACHE_KEY = 'cache:complaints:public:p1';
+const CACHE_INVALIDATION_KEYS = [PUBLIC_COMPLAINTS_CACHE_KEY, 'cache:bootstrap:public'];
+
+export async function GET(request: NextRequest) {
   if (!isDatabaseConfigured()) {
-    return NextResponse.json({ configured: false, complaints: [] });
+    return NextResponse.json({ configured: false, complaints: [], nextCursor: null });
   }
 
   try {
+    const cursor = request.nextUrl.searchParams.get('cursor')?.trim() || undefined;
+    const limitParam = request.nextUrl.searchParams.get('limit');
+    const parsedLimit = limitParam ? Number.parseInt(limitParam, 10) : 50;
+    const limit = Number.isFinite(parsedLimit) ? Math.min(Math.max(parsedLimit, 1), 100) : 50;
+    const isDefaultPublicRequest = !cursor && !limitParam;
+
+    const actor = await getAuthenticatedActor();
+    if (!actor && isDefaultPublicRequest) {
+      const cached = await getCachedJson<{
+        configured: boolean;
+        complaints: ReturnType<typeof redactComplaintForActor>[];
+        nextCursor: string | null;
+      }>(PUBLIC_COMPLAINTS_CACHE_KEY);
+      if (cached) {
+        return NextResponse.json(cached);
+      }
+    }
+
     await ensureDatabaseSeeded();
     const prisma = getPrisma();
-    const [rows, actor] = await Promise.all([
-      prisma.complaint.findMany({ orderBy: { submittedAt: 'desc' } }),
-      getAuthenticatedActor(),
-    ]);
-    const complaints = rows.map((row) => redactComplaintForActor(mapDbComplaint(row), actor));
-    return NextResponse.json({
+    const rows = await prisma.complaint.findMany({
+      orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
+      take: limit + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    });
+
+    const hasMore = rows.length > limit;
+    const pageRows = hasMore ? rows.slice(0, limit) : rows;
+    const nextCursor = hasMore ? pageRows[pageRows.length - 1]?.id ?? null : null;
+    const complaints = pageRows.map((row) => redactComplaintForActor(mapDbComplaint(row), actor));
+    const payload = {
       configured: true,
       complaints,
-    });
+      nextCursor,
+    };
+
+    if (!actor && isDefaultPublicRequest) {
+      await setCachedJson(PUBLIC_COMPLAINTS_CACHE_KEY, payload, 30);
+    }
+
+    return NextResponse.json(payload);
   } catch (error) {
     console.error('GET /api/complaints error:', error);
     return NextResponse.json({ error: 'Failed to fetch complaints' }, { status: 500 });
@@ -196,6 +231,11 @@ export async function POST(request: NextRequest) {
     if (!created || !finalId) {
       return NextResponse.json({ error: 'Failed to allocate unique complaint ID' }, { status: 500 });
     }
+
+    await invalidateCacheKeys(CACHE_INVALIDATION_KEYS);
+    enqueueBackgroundTask(`complaint-created:${finalId}`, async () => {
+      // Non-blocking post-submission hook (metrics / external dispatch)
+    });
 
     return NextResponse.json({
       configured: true,

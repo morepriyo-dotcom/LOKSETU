@@ -7,6 +7,9 @@ import {
   isOfficialRole,
   redactComplaintForActor,
 } from '@/lib/serverAuth';
+import { getCachedJson, setCachedJson } from '@/lib/redisCache';
+
+const PUBLIC_BOOTSTRAP_CACHE_KEY = 'cache:bootstrap:public';
 
 export async function GET() {
   if (!isDatabaseConfigured()) {
@@ -14,22 +17,29 @@ export async function GET() {
   }
 
   try {
+    const [actor, session] = await Promise.all([getAuthenticatedActor(), getServerSession()]);
+    if (!actor) {
+      const cached = await getCachedJson<Record<string, unknown>>(PUBLIC_BOOTSTRAP_CACHE_KEY);
+      if (cached) {
+        return NextResponse.json(cached);
+      }
+    }
+
     await ensureDatabaseSeeded();
     const prisma = getPrisma();
-    const [actor, session] = await Promise.all([getAuthenticatedActor(), getServerSession()]);
     const isOfficial = Boolean(actor && isOfficialRole(actor.role));
 
     const [users, complaints, notifications, auditLogs, settings] = await Promise.all([
       actor ? prisma.user.findMany({ orderBy: { createdAt: 'asc' } }) : Promise.resolve([]),
-      prisma.complaint.findMany({ orderBy: { submittedAt: 'desc' } }),
-      actor ? prisma.notification.findMany({ orderBy: { createdAt: 'desc' } }) : Promise.resolve([]),
+      prisma.complaint.findMany({ orderBy: { submittedAt: 'desc' }, take: 50 }),
+      actor ? prisma.notification.findMany({ orderBy: { createdAt: 'desc' }, take: 50 }) : Promise.resolve([]),
       isOfficial
         ? prisma.auditLog.findMany({ orderBy: { timestamp: 'desc' }, take: 100 })
         : Promise.resolve([]),
       prisma.platformSetting.findUnique({ where: { id: 'default' } }),
     ]);
 
-    return NextResponse.json({
+    const payload = {
       configured: true,
       users: users.map(mapDbUser),
       complaints: complaints.map((row) => redactComplaintForActor(mapDbComplaint(row), actor)),
@@ -55,7 +65,13 @@ export async function GET() {
           }
         : undefined,
       session,
-    });
+    };
+
+    if (!actor) {
+      await setCachedJson(PUBLIC_BOOTSTRAP_CACHE_KEY, payload, 30);
+    }
+
+    return NextResponse.json(payload);
   } catch (error) {
     console.error('Bootstrap API error:', error);
     return NextResponse.json(

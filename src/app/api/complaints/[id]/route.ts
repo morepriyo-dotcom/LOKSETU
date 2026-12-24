@@ -11,6 +11,7 @@ import {
 } from '@/lib/serverAuth';
 import { checkRateLimit, getClientIp, rateLimitResponse } from '@/lib/rateLimit';
 import { sanitizeMultiline } from '@/lib/sanitize';
+import { invalidateCacheKeys } from '@/lib/redisCache';
 import type { ActionHistoryEntry, CitizenFeedback, ComplaintStatus, UserRole } from '@/types';
 
 type PatchPayload =
@@ -349,6 +350,8 @@ export async function PATCH(
         },
       });
     });
+
+    await invalidateCacheKeys(['cache:complaints:public:p1', 'cache:bootstrap:public']);
 
     return NextResponse.json({
       configured: true,
